@@ -12,6 +12,7 @@
 | neural-network.html | 인공신경망 결과 페이지 |
 | chat.html | AI 대화 페이지 (Gemma 4 26B A4B) |
 | worker.js | AI 대화용 중간 서버 (Cloudflare Worker) |
+| chat-test.json | AI 대화 정확도 시험 질문 50개와 결과 |
 | linear_regression.py | 선형회귀 파이썬 버전 |
 | cover.png | 노션 표지 이미지 |
 

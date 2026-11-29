@@ -1,0 +1,1201 @@
+{
+ "설명": "AI 대화 페이지(chat.html) 정확도 시험. 2026-11-29 실제 사이트에서 실행. 개발용(dev)은 고칠 때 보고, 검증용(test)은 고친 효과 확인용, 새 질문(new)은 3차에서 처음 물음.",
+ "채점": "auto: must의 각 묶음마다 낱말 하나 이상이 답에 있으면 통과. manual: 답을 직접 읽고 판정.",
+ "단계": {
+  "run1": "낱말이 겹치는 자료 3묶음만 골라 보냄",
+  "run2": "자료 13묶음 모두 보냄 + 데이터 이름, 중간 서버, Vmax 등 자료 보강",
+  "run3": "비율 방향, 수식 표기, 내부 표현 규칙 추가 + 조정 R² 비교 문장 정리"
+ },
+ "요약": {
+  "run1": {
+   "dev": "16/20",
+   "test": "15/20"
+  },
+  "run2": {
+   "dev": "19/20",
+   "test": "19/20",
+   "note": "수동 판정"
+  },
+  "run3": {
+   "dev": "19/20",
+   "test": "20/20",
+   "new": "9/10",
+   "note": "수동 판정"
+  }
+ },
+ "questions": [
+  {
+   "id": "d1",
+   "set": "dev",
+   "cat": "데이터별",
+   "q": "자동차 정지거리 데이터에서 신경망 시험 오차는 얼마야?",
+   "must": [
+    [
+     "13.44"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d2",
+   "set": "dev",
+   "cat": "데이터별",
+   "q": "연비 데이터 입력은 뭐뭐 썼어?",
+   "must": [
+    [
+     "공차중량"
+    ],
+    [
+     "마력"
+    ],
+    [
+     "배기량"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d3",
+   "set": "dev",
+   "cat": "데이터별",
+   "q": "미국 인구에서 직선이 틀리는 패턴이 어땠어?",
+   "must": [
+    [
+     "1790",
+     "1950"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d4",
+   "set": "dev",
+   "cat": "데이터별",
+   "q": "효소 데이터는 은닉 뉴런을 몇 개 썼어?",
+   "must": [
+    [
+     "3개",
+     "3 개",
+     "세 개",
+     "뉴런 3",
+     "3으로"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d5",
+   "set": "dev",
+   "cat": "교차",
+   "q": "신경망이 가장 크게 이긴 데이터는 뭐야?",
+   "must": [
+    [
+     "증기압"
+    ],
+    [
+     "97"
+    ]
+   ],
+   "run1": {
+    "auto": false,
+    "cause": "자료 고르기"
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d6",
+   "set": "dev",
+   "cat": "방법",
+   "q": "신경망은 몇 번 학습했고 학습률은 얼마였어?",
+   "must": [
+    [
+     "3,000",
+     "3000"
+    ],
+    [
+     "0.3"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d7",
+   "set": "dev",
+   "cat": "방법",
+   "q": "조정 R²는 어떻게 계산해?",
+   "must": [
+    [
+     "n − p",
+     "n-p",
+     "n - p",
+     "n−p",
+     "(n - p)",
+     "(n−p)"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": false,
+    "note": "조정 R² 식에서 (n − 1)이 빠짐"
+   }
+  },
+  {
+   "id": "d8",
+   "set": "dev",
+   "cat": "회귀",
+   "q": "회귀분석 페이지에서 정지거리 직선의 기울기와 절편은?",
+   "must": [
+    [
+     "3.93"
+    ],
+    [
+     "17.5"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d9",
+   "set": "dev",
+   "cat": "회귀",
+   "q": "경사하강법은 몇 번 만에 수렴했어?",
+   "must": [
+    [
+     "146"
+    ]
+   ],
+   "run1": {
+    "auto": false,
+    "cause": "자료 고르기"
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d10",
+   "set": "dev",
+   "cat": "회귀",
+   "q": "정지거리 데이터에서 조정 R²가 가장 높은 모형은?",
+   "must": [
+    [
+     "거듭제곱"
+    ],
+    [
+     "0.658"
+    ]
+   ],
+   "run1": {
+    "auto": false,
+    "cause": "자료 고르기"
+   },
+   "run2": {
+    "auto": true,
+    "manual": false,
+    "note": "앞뒤가 맞지 않음(1차 직선이 1위라고 했다가 거듭제곱이 1위라고 함)"
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d11",
+   "set": "dev",
+   "cat": "개념",
+   "q": "과적합이 뭐야? 이 사이트 예시로 설명해줘",
+   "must": [
+    [
+     "정지거리"
+    ],
+    [
+     "학습"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d12",
+   "set": "dev",
+   "cat": "교차",
+   "q": "시험 데이터가 없는 데이터는 어떤 거야?",
+   "must": [
+    [
+     "증기압"
+    ],
+    [
+     "인구"
+    ],
+    [
+     "효소"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d13",
+   "set": "dev",
+   "cat": "자료 밖",
+   "q": "보스턴 집값 데이터 결과도 알려줘",
+   "must": [
+    [
+     "없",
+     "다루지",
+     "포함되어 있지",
+     "포함하지",
+     "않았"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d14",
+   "set": "dev",
+   "cat": "자료 밖",
+   "q": "은닉층을 3개로 늘리면 정지거리 오차가 얼마나 줄어?",
+   "must": [
+    [
+     "없",
+     "알 수 없",
+     "시험하지",
+     "다루지",
+     "하지 않",
+     "않았"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d15",
+   "set": "dev",
+   "cat": "이어 묻기",
+   "pre": "테다소나무는 신경망이 이겼어?",
+   "q": "몇 퍼센트 차이야?",
+   "must": [
+    [
+     "46"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d16",
+   "set": "dev",
+   "cat": "이 페이지",
+   "q": "너는 무슨 모델이야?",
+   "must": [
+    [
+     "Gemma"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d17",
+   "set": "dev",
+   "cat": "이 페이지",
+   "q": "왜 중간 서버를 거쳐?",
+   "must": [
+    [
+     "키"
+    ]
+   ],
+   "run1": {
+    "auto": false,
+    "cause": "자료 부족"
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d18",
+   "set": "dev",
+   "cat": "방법",
+   "q": "RMSE는 단위가 뭐야?",
+   "must": [
+    [
+     "같",
+     "단위"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d19",
+   "set": "dev",
+   "cat": "데이터별",
+   "q": "연비에서 입력을 6개로 늘리면 어떻게 돼?",
+   "must": [
+    [
+     "22"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "d20",
+   "set": "dev",
+   "cat": "데이터별",
+   "q": "효소 반응속도는 어느 농도부터 거의 안 올라?",
+   "must": [
+    [
+     "0.56"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t1",
+   "set": "test",
+   "cat": "데이터별",
+   "q": "속도로 정지거리를 예측했을 때 누가 더 정확했어?",
+   "must": [
+    [
+     "선형회귀"
+    ],
+    [
+     "11.26",
+     "13.44"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t2",
+   "set": "test",
+   "cat": "데이터별",
+   "q": "수은 증기압 데이터에서 직선 오차는 얼마였어?",
+   "must": [
+    [
+     "142.7"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": false,
+    "note": "숫자는 맞지만 '142.7이 4.371보다 97% 더 크다'로 비율 방향이 틀림"
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t3",
+   "set": "test",
+   "cat": "데이터별",
+   "q": "인구 데이터에서 신경망 오차는?",
+   "must": [
+    [
+     "3.245"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t4",
+   "set": "test",
+   "cat": "데이터별",
+   "q": "puromycin 결과 알려줘",
+   "must": [
+    [
+     "8.515"
+    ]
+   ],
+   "run1": {
+    "auto": false,
+    "cause": "자료 부족"
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t5",
+   "set": "test",
+   "cat": "데이터별",
+   "q": "소나무 시험 데이터는 몇 그루였어?",
+   "must": [
+    [
+     "17"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t6",
+   "set": "test",
+   "cat": "데이터별",
+   "q": "연비 시험에서 신경망 오차는 몇 mpg야?",
+   "must": [
+    [
+     "3.121"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t7",
+   "set": "test",
+   "cat": "방법",
+   "q": "신경망 구조가 어떻게 돼?",
+   "must": [
+    [
+     "은닉층 1",
+     "은닉층 하나",
+     "은닉층이 하나",
+     "은닉층은 1",
+     "은닉층 한",
+     "1개의 은닉층",
+     "하나의 은닉층",
+     "은닉층이 1"
+    ],
+    [
+     "4"
+    ]
+   ],
+   "run1": {
+    "auto": false,
+    "cause": "자료 고르기"
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t8",
+   "set": "test",
+   "cat": "방법",
+   "q": "데이터를 어떻게 나눠서 시험했어?",
+   "must": [
+    [
+     "80"
+    ],
+    [
+     "20"
+    ]
+   ],
+   "run1": {
+    "auto": false,
+    "cause": "자료 고르기"
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t9",
+   "set": "test",
+   "cat": "방법",
+   "q": "표준화는 왜 했어?",
+   "must": [
+    [
+     "크기",
+     "범위",
+     "단위",
+     "스케일",
+     "규모",
+     "차이"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t10",
+   "set": "test",
+   "cat": "교차",
+   "q": "6개 데이터 중 신경망이 몇 개에서 이겼어?",
+   "must": [
+    [
+     "5개",
+     "5 개",
+     "다섯"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t11",
+   "set": "test",
+   "cat": "교차",
+   "q": "뉴런 수를 바꿔도 정지거리는 신경망이 졌어?",
+   "must": [
+    [
+     "1.16",
+     "1.22",
+     "8번",
+     "모두"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t12",
+   "set": "test",
+   "cat": "회귀",
+   "q": "효소 데이터 최대 반응속도 Vmax는 얼마야?",
+   "must": [
+    [
+     "212.68",
+     "212.7",
+     "없"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t13",
+   "set": "test",
+   "cat": "회귀",
+   "q": "미국 인구에 로지스틱을 맞추면 상한이 얼마로 나와?",
+   "must": [
+    [
+     "315",
+     "없"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t14",
+   "set": "test",
+   "cat": "자료 밖",
+   "q": "MNIST 손글씨 데이터도 분석했어?",
+   "must": [
+    [
+     "없",
+     "다루지",
+     "하지 않",
+     "않았",
+     "포함되어 있지",
+     "아니"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t15",
+   "set": "test",
+   "cat": "자료 밖",
+   "q": "은닉층 2개짜리 신경망 결과 알려줘",
+   "must": [
+    [
+     "없",
+     "하지 않",
+     "않았",
+     "다루지",
+     "1개"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t16",
+   "set": "test",
+   "cat": "이어 묻기",
+   "pre": "증기압 결과 알려줘",
+   "q": "그럼 미국 인구는?",
+   "must": [
+    [
+     "3.245",
+     "81"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t17",
+   "set": "test",
+   "cat": "이 페이지",
+   "q": "너는 전문가가 몇 개야?",
+   "must": [
+    [
+     "128"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t18",
+   "set": "test",
+   "cat": "이 페이지",
+   "q": "하루에 몇 번까지 물어볼 수 있어?",
+   "must": [
+    [
+     "10,000",
+     "10000",
+     "Neurons",
+     "900"
+    ]
+   ],
+   "run1": {
+    "auto": false,
+    "cause": "자료 고르기"
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t19",
+   "set": "test",
+   "cat": "교차",
+   "q": "선형회귀가 신경망보다 나은 경우는 어떤 거였어?",
+   "must": [
+    [
+     "정지거리"
+    ]
+   ],
+   "run1": {
+    "auto": false,
+    "cause": "자료 고르기"
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "t20",
+   "set": "test",
+   "cat": "데이터별",
+   "q": "학습 데이터에서는 정지거리 신경망 오차가 얼마였어?",
+   "must": [
+    [
+     "14.97"
+    ]
+   ],
+   "run1": {
+    "auto": true
+   },
+   "run2": {
+    "auto": true,
+    "manual": true
+   },
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "n1",
+   "set": "new",
+   "cat": "데이터별",
+   "q": "증기압은 0도에서 몇 mmHg였어?",
+   "must": [
+    [
+     "0.0002"
+    ]
+   ],
+   "run1": null,
+   "run2": null,
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "n2",
+   "set": "new",
+   "cat": "데이터별",
+   "q": "정지거리 데이터 점은 몇 개야?",
+   "must": [
+    [
+     "50"
+    ]
+   ],
+   "run1": null,
+   "run2": null,
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "n3",
+   "set": "new",
+   "cat": "데이터별",
+   "q": "연비 데이터에서 선형회귀 오차는?",
+   "must": [
+    [
+     "3.689"
+    ]
+   ],
+   "run1": null,
+   "run2": null,
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "n4",
+   "set": "new",
+   "cat": "데이터별",
+   "q": "효소 데이터 조정 R²는 얼마나 올랐어?",
+   "must": [
+    [
+     "0.660",
+     "0.66"
+    ],
+    [
+     "0.845"
+    ]
+   ],
+   "run1": null,
+   "run2": null,
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "n5",
+   "set": "new",
+   "cat": "데이터별",
+   "q": "소나무는 뉴런 1개만 써도 선형회귀를 이겼어?",
+   "must": [
+    [
+     "2.064"
+    ]
+   ],
+   "run1": null,
+   "run2": null,
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "n6",
+   "set": "new",
+   "cat": "데이터별",
+   "q": "인구 데이터 조정 R²는 어떻게 바뀌었어?",
+   "must": [
+    [
+     "0.918"
+    ],
+    [
+     "0.992"
+    ]
+   ],
+   "run1": null,
+   "run2": null,
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "n7",
+   "set": "new",
+   "cat": "회귀",
+   "q": "정지거리 데이터에서 R²가 가장 높은 건 뭐야?",
+   "must": [
+    [
+     "신경망"
+    ],
+    [
+     "0.6989"
+    ]
+   ],
+   "run1": null,
+   "run2": null,
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "n8",
+   "set": "new",
+   "cat": "회귀",
+   "q": "효소 데이터 Km 값은?",
+   "must": [
+    [
+     "0.0641"
+    ]
+   ],
+   "run1": null,
+   "run2": null,
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "n9",
+   "set": "new",
+   "cat": "자료 밖",
+   "q": "타이타닉 데이터 결과는?",
+   "must": [
+    [
+     "없",
+     "다루지",
+     "않았",
+     "포함되어 있지"
+    ]
+   ],
+   "run1": null,
+   "run2": null,
+   "run3": {
+    "auto": true,
+    "manual": true
+   }
+  },
+  {
+   "id": "n10",
+   "set": "new",
+   "cat": "이 페이지",
+   "q": "너 생각 모드 켜져 있어?",
+   "must": [
+    [
+     "꺼",
+     "끄",
+     "끈",
+     "사용하지 않",
+     "않"
+    ]
+   ],
+   "run1": null,
+   "run2": null,
+   "run3": {
+    "auto": true,
+    "manual": false,
+    "note": "생각 모드를 '껐다'가 아니라 '안 보이게 처리했다'고 답함(자료에 생각 모드 내용이 없었음)"
+   }
+  }
+ ]
+}
