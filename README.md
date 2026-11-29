@@ -2,6 +2,7 @@
 
 - 회귀분석: https://hwangjunkr.github.io/regression/
 - 인공신경망: https://hwangjunkr.github.io/regression/neural-network.html
+- AI 대화: https://hwangjunkr.github.io/regression/chat.html
 
 ## 파일
 
@@ -9,10 +10,14 @@
 |---|---|
 | index.html | 회귀분석 페이지 |
 | neural-network.html | 인공신경망 결과 페이지 |
+| chat.html | AI 대화 페이지 (Gemma 4 26B A4B) |
+| worker.js | AI 대화용 중간 서버 (Cloudflare Worker) |
 | linear_regression.py | 선형회귀 파이썬 버전 |
 | cover.png | 노션 표지 이미지 |
 
-파이썬 버전은 `pip install numpy matplotlib` 후 `python linear_regression.py`로 실행합니다. CSV를 쓰려면 파일 경로를 뒤에 붙입니다.
+파이썬 버전은 `pip install numpy matplotlib` 후 `python linear_regression.py`로 실행함. CSV를 쓰려면 파일 경로를 뒤에 붙임.
+
+worker.js는 Cloudflare Workers에 올려 둔 코드와 같음. 대시보드에서 Worker를 만들고 이 코드를 넣은 뒤, 변수 이름 `AI`로 Workers AI 연결(binding)을 추가하면 동작함. API 키는 쓰지 않음.
 
 ## 데이터 출처
 

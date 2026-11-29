@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>작은 LLM과 대화가 될까</title>
-<meta name="description" content="오픈소스 언어 모델 Qwen3.5를 브라우저 안에서 돌려 대화해 보는 페이지. 서버 없이 이 컴퓨터의 그래픽 카드로 답을 만든다.">
-<meta property="og:title" content="작은 LLM과 대화가 될까">
-<meta name="theme-color" content="#10232D">
+<title>AI는 이 결과를 설명할 수 있을까</title>
+<meta name="description" content="구글의 오픈소스 언어 모델 Gemma 4 26B A4B를 Cloudflare GPU에서 돌려, 회귀분석과 인공신경망 결과를 물어볼 수 있는 페이지.">
+<meta property="og:title" content="AI는 이 결과를 설명할 수 있을까">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310232D'/%3E%3Cpath d='M7 9h18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H15l-5 4v-4H7a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z' fill='none' stroke='%234FBDD4' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='11.5' cy='15.5' r='1.5' fill='%23E4EBED'/%3E%3Ccircle cx='16' cy='15.5' r='1.5' fill='%23E4EBED'/%3E%3Ccircle cx='20.5' cy='15.5' r='1.5' fill='%23FF5A4D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +15,7 @@
 :root{
   --paper:#F2F4F3;--sunk:#E8ECEB;--raise:#FFFFFF;--ink:#14202A;--soft:#52636D;--faint:#7E8E97;
   --rule:#C6CFD1;--fine:#DDE3E3;--fit:#D62828;--neg:#C2187E;--pos:#0E6A7D;--wash:#DCE9EC;--warn:#A8410E;--warnbg:#F8EADF;
-  --deep:#10232D;--deep2:#163240;--dink:#E4EBED;--dsoft:#A3B4BC;--dline:#2C4350;--dfit:#FF5A4D;--dpos:#4FBDD4;
+  --deep:#10232D;--deep2:#163240;--dink:#14202A;--dsoft:#A3B4BC;--dline:#D3DEE1;--dfit:#D62828;--dpos:#0E7C93;
   --focus:#0E6A7D;--ease:cubic-bezier(.4,0,.2,1);--out:cubic-bezier(.2,.75,.25,1);--wrap:1240px;
   color-scheme:light;
 }
@@ -52,11 +52,11 @@ h3{font-size:1.05rem;margin:0 0 6px;font-weight:600;line-height:1.45;letter-spac
 .mpanel{background:var(--deep2);border:1px solid var(--dline);border-radius:10px;padding:20px 22px}
 .mpanel h2{font-size:1rem;margin:0 0 4px;font-weight:600}
 .dev{font-size:.84rem;color:var(--dsoft);margin:0 0 14px;min-height:1.5em}
-.dev.bad{color:#FFB4A8}
+.dev.bad{color:#A8410E}
 .mopts{display:grid;gap:8px;margin:0 0 14px}
 .mopt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;border:1px solid var(--dline);border-radius:7px;padding:10px 12px;cursor:pointer;transition:border-color .2s,background .2s}
 .mopt:hover{border-color:var(--dsoft)}
-.mopt:has(input:checked){border-color:var(--dpos);background:rgba(79,189,212,.09)}
+.mopt:has(input:checked){border-color:var(--dpos);background:rgba(14,124,147,.08)}
 .mopt input{accent-color:var(--dpos);margin:0;width:16px;height:16px}
 .mopt .nm{font-weight:600;font-size:.95rem}
 .mopt .nm small{font-weight:400;color:var(--dsoft);font-size:.8rem;margin-left:8px}
@@ -73,7 +73,7 @@ h3{font-size:1.05rem;margin:0 0 6px;font-weight:600;line-height:1.45;letter-spac
 .pbar.done i{background:var(--dpos)}
 .pstat{font-size:.84rem;color:var(--dsoft);margin:0;min-height:1.5em}
 .pstat b{color:var(--dink);font-weight:600}
-.praw{font-size:.74rem;color:#7F939C;margin:2px 0 0;min-height:1.2em;overflow-wrap:anywhere}
+.praw{font-size:.74rem;color:#5F717B;margin:2px 0 0;min-height:1.2em;overflow-wrap:anywhere}
 .mnote{font-size:.8rem;color:var(--dsoft);margin:12px 0 0;line-height:1.6}
 /* 대화 */
 .chatgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;margin:-28px 0 56px;position:relative}
@@ -141,12 +141,61 @@ footer a{color:var(--dink)}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:980px){.topgrid,.chatgrid,.fgrid{grid-template-columns:1fr}.hgrid{grid-template-columns:1fr}.barin,.wrap{padding:0 18px}.tolink{padding:6px 9px;font-size:.8rem}}
+
+/* ═══════════ 밝은 화면 ═══════════ */
+:root{--deep:#EEF4F6;--deep2:#DFE9EC;--dink:#14202A;--dsoft:#4A5C66;--dline:#D3DEE1;--dfit:#D62828;--dpos:#0E7C93;--dneg:#C2187E}
+.bar,.top.nbar{background:#FFFFFF!important;border-bottom:1px solid #D3DEE1!important}
+footer,.foot{background:#E9EFF1!important;border-top:1px solid #D3DEE1!important}
+.mpanel{background:#FFFFFF!important;border-color:#D3DEE1!important}
+.mone{border:1px solid var(--dline);border-radius:8px;padding:14px 16px;background:var(--deep)}
+.mname{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.mname b{font-size:1.05rem}.mname small{color:var(--dsoft);font-size:.82rem}
+.mone dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.mone dt{font-size:.76rem;color:var(--dsoft)}.mone dd{margin:2px 0 0;font-weight:600;color:var(--dink)}
+
+/* ═══════════ 온라인 연결판 ═══════════ */
+.mpanel .dev{display:flex;gap:8px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#B9C5C9;flex:none}
+.dev.ok .dot{background:#1E8E5A}.dev.bad .dot{background:#A8410E}
+.dev.wait .dot{background:#C9A227}
+@media (prefers-reduced-motion:no-preference){.dev.wait .dot{animation:blink 1s steps(2) infinite}}
+.spec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.spec div{border:1px solid var(--dline);border-radius:8px;padding:10px 12px;background:var(--deep)}
+.spec dt{font-size:.74rem;color:var(--dsoft)}.spec dd{margin:2px 0 0;font-weight:600;font-size:.98rem;color:var(--dink)}
+.spec dd small{font-weight:400;font-size:.76rem;color:var(--dsoft)}
+.miniflow{margin:4px 0 12px}.miniflow svg{display:block;width:100%;height:auto}
+.sent{font-size:.76rem;color:var(--soft);width:100%}
+.sent summary{cursor:pointer;list-style:none;display:inline-flex;gap:6px;align-items:center}
+.sent summary::-webkit-details-marker{display:none}
+.sent summary::before{content:"▸";font-size:.7rem;transition:transform .2s}
+.sent[open] summary::before{transform:rotate(90deg)}
+.sent pre{margin:8px 0 0;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word;background:var(--paper);border:1px solid var(--fine);border-radius:6px;padding:10px 12px;font-family:"IBM Plex Mono",monospace;font-size:.74rem;line-height:1.6;color:var(--ink)}
+.sent pre b{color:var(--pos);font-weight:600}
+.part{margin:0 0 40px}
+.part>h3.ph{font-size:1.2rem;margin:0 0 4px;letter-spacing:-.01em}
+.part>p.pl{color:var(--soft);margin:0 0 16px;max-width:52em;font-size:.95rem}
+.flowcard{padding:18px 20px;margin-bottom:16px}
+.flowcard svg{display:block;width:100%;height:auto}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.steps li{padding:16px 16px 14px;position:relative}
+.steps .where{display:inline-block;font-size:.72rem;font-weight:600;color:var(--pos);background:var(--wash);border-radius:999px;padding:2px 9px;margin-bottom:8px}
+.steps h4{font-size:.98rem;margin:0 0 6px;font-weight:600;line-height:1.4}
+.steps p{font-size:.86rem;color:var(--soft);margin:0;line-height:1.65}
+.hgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hcard .fact{display:block;margin-top:10px;font-size:.8rem;color:var(--pos);font-weight:500}
+.cmp td b{font-weight:600}
+.cmp td.now{background:color-mix(in srgb,var(--wash) 55%,transparent)}
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.why .card{padding:18px 20px}
+.why ul{margin:0;padding-left:18px;font-size:.92rem;color:var(--soft)}
+.why li{margin:0 0 6px}
+@media (max-width:1100px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.hgrid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:980px){.steps,.hgrid.three,.why,.spec{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header class="bar">
  <div class="barin">
-  <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H15l-5 4v-4H7a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" fill="none" stroke="#4FBDD4" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11.5" cy="15.5" r="1.5" fill="#E4EBED"/><circle cx="16" cy="15.5" r="1.5" fill="#E4EBED"/><circle cx="20.5" cy="15.5" r="1.5" fill="#FF5A4D"/></svg>AI 대화</a>
+  <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H15l-5 4v-4H7a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" fill="none" stroke="#0E7C93" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11.5" cy="15.5" r="1.5" fill="#14202A"/><circle cx="16" cy="15.5" r="1.5" fill="#14202A"/><circle cx="20.5" cy="15.5" r="1.5" fill="#D62828"/></svg>AI 대화</a>
   <a class="tolink" href="https://hwangjunkr.github.io/regression/">회귀분석 보기</a>
   <a class="tolink" href="https://hwangjunkr.github.io/regression/neural-network.html">인공신경망 보기</a>
  </div>
@@ -155,27 +204,28 @@ footer a{color:var(--dink)}
 <section class="top" id="top">
  <div class="wrap topgrid">
   <div class="rise">
-   <p class="kick">오픈소스 언어 모델을 이 브라우저 안에서 직접 돌린다</p>
-   <h1>작은 LLM과<br>대화가 될까</h1>
-   <p class="lede">Qwen3.5를 이 컴퓨터에 내려받아, 서버 없이 그래픽 카드로 답을 만든다. 회귀분석과 인공신경망 페이지의 결과를 물어보면, 그 자료를 참고해서 답한다.</p>
+   <p class="kick">오픈소스 언어 모델을 온라인으로 연결함</p>
+   <h1>AI는 이 결과를<br>설명할 수 있을까</h1>
+   <p class="lede">구글의 오픈소스 모델 Gemma 4 26B A4B를 Cloudflare 서버의 GPU에서 돌림. 설치나 내려받기 없이 바로 대화할 수 있음. 회귀분석과 인공신경망 페이지의 결과를 물어보면, 관련 자료를 골라 함께 넣어 답하게 함.</p>
    <ul class="facts">
-    <li><b>모델</b><span>Qwen3.5 (알리바바, Apache 2.0)</span></li>
-    <li><b>실행 도구</b><span>WebLLM 0.2.86 (Apache 2.0), WebGPU 사용</span></li>
-    <li><b>보내는 곳</b><span>없음. 질문과 답은 이 브라우저 밖으로 나가지 않는다</span></li>
+    <li><b>모델</b><span>Gemma 4 26B A4B (Google, Apache 2.0, 2026년 4월 공개)</span></li>
+    <li><b>돌리는 곳</b><span>Cloudflare Workers AI (데이터센터 GPU)</span></li>
+    <li><b>거치는 곳</b><span>중간 서버 하나 (Cloudflare Worker). 페이지에 API 키가 없음</span></li>
    </ul>
   </div>
   <div class="mpanel" aria-labelledby="mp-h">
-   <h2 id="mp-h">모델 고르기</h2>
-   <p class="dev" id="dev">이 컴퓨터에서 돌릴 수 있는지 확인하고 있습니다.</p>
-   <div class="mopts" id="mopts" role="radiogroup" aria-label="모델 크기"></div>
-   <div class="loadrow">
-    <button class="btn main" id="load" type="button" disabled>모델 불러오기</button>
-    <button class="btn ghost" id="unload" type="button" hidden>내리기</button>
-   </div>
-   <div class="pbar" id="pbar" aria-hidden="true"><i id="pfill"></i></div>
-   <p class="pstat" id="pstat" role="status" aria-live="polite"></p>
-   <p class="praw num" id="praw"></p>
-   <p class="mnote">처음 한 번만 모델 파일을 내려받습니다(0.8B는 약 405MB). 다음부터는 브라우저에 저장된 것을 써서 빨리 열립니다. 모델이 클수록 답은 낫지만 그래픽 메모리가 더 필요하고 느려집니다.</p>
+   <h2 id="mp-h">연결</h2>
+   <p class="dev wait" id="dev"><i class="dot" aria-hidden="true"></i><span id="devt">서버에 연결되는지 확인하는 중</span></p>
+   <dl class="spec">
+    <div><dt>전체 값</dt><dd class="num">252억 개</dd></div>
+    <div><dt>토큰마다 쓰는 값</dt><dd class="num">38억 개</dd></div>
+    <div><dt>층</dt><dd class="num">30개</dd></div>
+    <div><dt>전문가</dt><dd class="num">128개 <small>중 9개 씀</small></dd></div>
+    <div><dt>토큰 사전</dt><dd class="num">262,144개</dd></div>
+    <div><dt>한 번에 읽는 길이</dt><dd class="num">262,144 <small>토큰</small></dd></div>
+   </dl>
+   <div class="miniflow" data-ill="mini" aria-hidden="true"></div>
+   <p class="mnote">무료 한도는 하루 10,000 Neurons이고 매일 오전 9시에 다시 채워짐. 질문 하나에 20 Neurons 안팎이 들어서 하루 약 500번 물어볼 수 있음. 한도를 넘으면 다음 날 9시까지 답이 나오지 않을 뿐, 요금이 나가지는 않음.</p>
   </div>
  </div>
 </section>
@@ -183,241 +233,276 @@ footer a{color:var(--dink)}
 <main class="wrap">
  <div class="chatgrid">
   <div class="card chat">
-   <div class="msgs" id="msgs" aria-live="polite"><div class="empty" id="empty"><b>위에서 모델을 먼저 불러와 주세요</b>모델이 준비되면 여기서 대화할 수 있습니다. 아래 질문을 눌러 시작해도 됩니다.</div></div>
+   <div class="msgs" id="msgs" aria-live="polite"><div class="empty" id="empty"><b>무엇이든 물어보세요</b>아래 질문을 눌러 시작해도 됨. 사이트 결과를 물으면 관련 자료를 골라 함께 보냄.</div></div>
    <div class="chips" id="chips"></div>
    <div class="inrow">
     <label class="sr" for="q">질문</label>
-    <textarea id="q" rows="1" placeholder="모델을 불러오면 질문할 수 있습니다" disabled></textarea>
-    <button class="btn main" id="send" type="button" disabled>보내기</button>
+    <textarea id="q" rows="1" placeholder="질문을 적고 Enter를 누르세요 (줄바꿈은 Shift+Enter)"></textarea>
+    <button class="btn main" id="send" type="button">보내기</button>
     <button class="btn" id="stop" type="button" hidden>멈춤</button>
    </div>
   </div>
   <aside class="card side">
    <div>
-    <h3>지금 상태</h3>
+    <h3>마지막 답</h3>
     <dl class="kv">
-     <dt>모델</dt><dd id="s-model">불러오지 않음</dd>
-     <dt>답하는 속도</dt><dd class="num" id="s-speed">—</dd>
-     <dt>마지막 답 길이</dt><dd class="num" id="s-tok">—</dd>
-     <dt>넣어 준 글 길이</dt><dd class="num" id="s-in">—</dd>
+     <dt>모델</dt><dd id="s-model">Gemma 4 26B A4B</dd>
+     <dt>첫 글자까지</dt><dd class="num" id="s-ttft">—</dd>
+     <dt>다 쓰기까지</dt><dd class="num" id="s-time">—</dd>
+     <dt>보낸 글</dt><dd class="num" id="s-in">—</dd>
+     <dt>받은 답</dt><dd class="num" id="s-tok">—</dd>
+     <dt>쓴 한도</dt><dd class="num" id="s-neu">—</dd>
     </dl>
    </div>
-   <label class="sw"><input type="checkbox" id="useKb" checked><span>사이트 자료를 참고해서 답하기<small>질문과 관련된 결과를 골라 모델에 함께 넣어 줍니다. 끄면 모델이 아는 것만으로 답합니다.</small></span></label>
-   <button class="btn" id="reset" type="button" disabled>대화 지우기</button>
-   <p class="caution">작은 모델이라 틀린 답이나 어색한 문장이 나올 수 있습니다. 숫자는 회귀분석, 인공신경망 페이지에서 직접 확인하는 것이 정확합니다. 노트북 내장 그래픽으로 시험했을 때 답 하나에 10~20초 걸렸습니다.</p>
+   <label class="sw"><input type="checkbox" id="useKb" checked><span>사이트 자료를 참고해서 답하기<small>질문과 관련된 결과를 골라 함께 보냄. 끄면 모델이 원래 아는 것만으로 답함.</small></span></label>
+   <label class="sw"><input type="checkbox" id="useHist" checked><span>앞 대화 이어서 묻기<small>최근 질문과 답 3번까지 같이 보냄. "그럼 소나무는?"처럼 앞 말을 받아 물을 수 있음.</small></span></label>
+   <button class="btn" id="reset" type="button">대화 지우기</button>
+   <p class="caution">큰 모델이어도 틀릴 수 있음. 숫자는 회귀분석, 인공신경망 페이지에서 직접 확인하는 것이 정확함. 질문은 Cloudflare 서버를 거쳐 계산되니 개인 정보는 적지 말 것.</p>
   </aside>
  </div>
 
- <section class="how">
-  <div class="vhead"><h2>어떻게 답을 만드나</h2><p>인공신경망 페이지의 신경망과 원리는 같다. 가중치를 곱해 더하고, 활성화 함수를 거친다. 크기와 출력만 다르다.</p></div>
-  <div class="hgrid">
-   <div class="card hcard rv" style="--i:0"><div class="ill" data-ill="tok" aria-hidden="true"></div><h3><span class="n1">1</span>글을 토큰으로 자른다</h3><p>모델은 글자를 그대로 읽지 못한다. 문장을 토큰이라는 조각으로 자르고, 조각마다 번호를 붙여 숫자로 바꾼다. 인공신경망 페이지에서 속도나 온도를 숫자로 넣은 것과 같은 일이다.</p></div>
-   <div class="card hcard rv" style="--i:1"><div class="ill" data-ill="prob" aria-hidden="true"></div><h3><span class="n1">2</span>다음 토큰의 확률을 계산한다</h3><p>지금까지의 토큰을 넣으면, 모델은 다음에 올 수 있는 모든 토큰에 점수를 매긴다. 이 점수를 Softmax 함수로 확률로 바꾼다. 숫자 하나를 내던 회귀용 신경망과 달리, 출력이 "후보마다의 확률"이다.</p></div>
-   <div class="card hcard rv" style="--i:2"><div class="ill" data-ill="loop" aria-hidden="true"></div><h3><span class="n1">3</span>하나를 골라 붙이고, 다시 계산한다</h3><p>확률이 높은 토큰 가운데 하나를 골라 문장 끝에 붙인다. 그리고 늘어난 문장을 다시 넣어 그다음 토큰을 고른다. 답이 조금씩 나타나는 건 이 과정이 그대로 보이는 것이다.</p></div>
-   <div class="card hcard rv" style="--i:3"><div class="ill" data-ill="kb" aria-hidden="true"></div><h3><span class="n1">4</span>사이트 자료를 같이 넣어 준다</h3><p>작은 모델은 모르는 것도 아는 것처럼 지어내기 쉽다. 그래서 질문에 나온 낱말로 이 사이트의 결과 가운데 관련된 부분을 골라 질문 바로 앞에 붙이고, 자료를 옮겨 적지 말고 두 문장으로 답하라고 시킨다. 자료는 "누가 이겼나 → 숫자 → 이유" 순서로 써 두었다. 어떤 자료를 넣었는지는 답 아래에 표시된다.</p></div>
+ <section class="how" id="how">
+  <div class="vhead"><h2>어떻게 답을 만드나</h2><p>질문 하나가 이 페이지를 떠나 답으로 돌아오기까지를 순서대로 적었음. 모델 안쪽의 계산은 인공신경망 페이지의 신경망과 원리가 같음. 가중치를 곱해 더하고 활성화 함수를 거침. 다만 크기가 수억 배 크고, 숫자 하나 대신 다음에 올 글자 조각을 내놓음.</p></div>
+
+  <div class="part">
+   <h3 class="ph">1. 질문이 오가는 길</h3>
+   <p class="pl">계산은 이 컴퓨터가 아니라 Cloudflare 데이터센터의 GPU에서 함. 이 페이지는 질문을 보내고 답을 받아 그리기만 함.</p>
+   <div class="card flowcard rv" data-ill="flow" aria-hidden="true"></div>
+   <ol class="steps">
+    <li class="card rv" style="--i:0"><span class="where">이 브라우저</span><h4>관련 자료를 골라 붙임</h4><p>질문에 나온 낱말로 사이트 결과 12묶음 가운데 최대 3개를 골라 질문 앞에 붙임. 앞 대화 3번과 규칙 글(시스템 글)도 같이 묶음. 실제로 보낸 글은 답 아래 "보낸 글 보기"에서 볼 수 있음.</p></li>
+    <li class="card rv" style="--i:1"><span class="where">중간 서버</span><h4>확인하고 넘김</h4><p>API 키를 페이지에 넣으면 누구나 소스 보기로 가져갈 수 있어서 중간 서버를 둠. 이 사이트에서 온 요청인지, 9,000자를 넘지 않는지, 1분에 12번을 넘지 않는지 확인한 뒤 모델에 넘김. 코드는 저장소의 worker.js임.</p></li>
+    <li class="card rv" style="--i:2"><span class="where">Cloudflare GPU</span><h4>모델이 계산함</h4><p>Gemma 4가 이미 GPU에 올라가 있어서 내려받기나 준비 없이 바로 계산이 시작됨. 모델 안에서 일어나는 일은 아래 2번에 적었음. Cloudflare 안내에는 이 모델의 질문과 답을 저장하지 않는다고(zero data retention) 되어 있음.</p></li>
+    <li class="card rv" style="--i:3"><span class="where">중간 서버</span><h4>한 조각씩 흘려보냄</h4><p>토큰이 하나 나올 때마다 바로 돌려보냄(스트리밍). 그래서 답이 다 만들어지기 전부터 글이 보임. 이때 모델이 앞에 붙여 내는 빈 생각 칸을 지우고 보냄.</p></li>
+    <li class="card rv" style="--i:4"><span class="where">이 브라우저</span><h4>화면에 그림</h4><p>받은 조각을 이어 붙여 말풍선에 씀. 끝나면 걸린 시간, 보낸 글과 받은 답의 토큰 수, 쓴 한도를 오른쪽 칸에 적음. 한도는 입력 100만 토큰에 9,091, 출력 100만 토큰에 27,273 Neurons로 계산함.</p></li>
+   </ol>
   </div>
-  <div class="card rv" style="padding:20px 22px;--i:1">
-   <h3 style="margin-bottom:12px">인공신경망 페이지의 신경망과 비교</h3>
-   <div class="scroll"><table class="cmp">
-    <thead><tr><th></th><th>인공신경망 페이지의 신경망</th><th>이 페이지의 언어 모델 (Qwen3.5 0.8B)</th></tr></thead>
-    <tbody>
-     <tr><td>학습으로 정하는 값</td><td>13~21개</td><td>약 8억 개</td></tr>
-     <tr><td>학습</td><td>브라우저에서 3,000번 직접 한다</td><td>이미 끝난 것을 내려받는다. 여기서는 계산만 한다</td></tr>
-     <tr><td>입력</td><td>숫자 1~3개 (속도, 온도 등)</td><td>토큰 수백~수천 개 (한 번에 최대 4,096개)</td></tr>
-     <tr><td>출력</td><td>숫자 하나 (예측값)</td><td>다음 토큰 후보마다의 확률</td></tr>
-     <tr><td>층</td><td>은닉층 1개</td><td>여러 층을 깊게 쌓은 신경망</td></tr>
-     <tr><td>계산하는 곳</td><td>CPU로 충분</td><td>그래픽 카드 (WebGPU)</td></tr>
-    </tbody>
-   </table></div>
+
+  <div class="part">
+   <h3 class="ph">2. 모델 안에서 일어나는 일</h3>
+   <p class="pl">Gemma 4 26B A4B는 디코더만 있는 트랜스포머임. 글을 숫자로 바꾸고, 30개 층을 지나며 계산한 뒤, 다음 토큰 하나를 고름. 이것을 답이 끝날 때까지 되풀이함.</p>
+   <div class="hgrid three">
+    <div class="card hcard rv" style="--i:0"><div class="ill" data-ill="tok" aria-hidden="true"></div><h3><span class="n1">1</span>글을 토큰으로 자름</h3><p>모델은 글자를 바로 읽지 못함. 문장을 토큰이라는 조각으로 자르고 조각마다 번호를 붙임. Gemma 4의 토큰 사전에는 262,144개가 들어 있음. 140개 넘는 언어로 학습해서 한국어도 따로 손보지 않고 읽음.</p></div>
+    <div class="card hcard rv" style="--i:1"><div class="ill" data-ill="emb" aria-hidden="true"></div><h3><span class="n1">2</span>번호를 벡터로 바꿈</h3><p>번호 자체에는 뜻이 없음. 번호마다 학습으로 정해 둔 숫자 묶음(벡터)을 꺼내 씀. 이것을 임베딩이라고 함. 뜻이 비슷한 토큰은 비슷한 벡터를 가짐. 인공신경망 페이지에서 입력을 표준화해서 넣은 것처럼, 신경망이 계산할 수 있는 모양으로 바꾸는 단계임.</p></div>
+    <div class="card hcard rv" style="--i:2"><div class="ill" data-ill="layers" aria-hidden="true"></div><h3><span class="n1">3</span>층 30개를 차례로 지남</h3><p>층마다 어텐션(앞 글 살피기)과 전문가 신경망, 두 부분으로 되어 있음. 인공신경망 페이지의 은닉층이 30번 쌓인 셈임. 가까운 글만 보는 층 5개 뒤에 글 전체를 보는 층 1개가 오고, 이것을 다섯 번 되풀이함. 그래서 마지막 층은 늘 전체를 봄.</p></div>
+    <div class="card hcard rv" style="--i:3"><div class="ill" data-ill="attn" aria-hidden="true"></div><h3><span class="n1">4</span>어텐션으로 앞 글을 살핌</h3><p>토큰마다 앞의 어떤 토큰이 중요한지 점수를 매기고, 점수만큼 그 토큰의 정보를 가져옴. "그럼 소나무는?"의 "그럼"이 앞에서 물은 신경망과 선형회귀 비교를 가리킨다는 걸 이 단계에서 알아냄. 25개 층은 바로 앞 1,024토큰만, 5개 층은 글 전체를 봄. 모든 층이 전체를 보면 글이 길어질수록 계산이 크게 늘어나서, 이렇게 나눠 계산량을 줄인 설계임.</p></div>
+    <div class="card hcard rv" style="--i:4"><div class="ill" data-ill="moe" aria-hidden="true"></div><h3><span class="n1">5</span>전문가 128개 중 9개만 씀</h3><p>층마다 작은 신경망(전문가)이 128개 있음. 라우터가 토큰마다 8개를 고르고, 늘 쓰는 공용 전문가 1개를 더함. 그래서 전체 값 약 252억 개 가운데 토큰 하나에 약 38억 개만 계산함. 이름의 "26B A4B"가 전체 약 260억 개, 실제로 쓰는(Active) 값 약 40억 개라는 뜻임. 인공신경망 페이지의 신경망은 뉴런 4개를 매번 다 씀.</p></div>
+    <div class="card hcard rv" style="--i:5"><div class="ill" data-ill="prob" aria-hidden="true"></div><h3><span class="n1">6</span>다음 토큰의 확률을 계산함</h3><p>마지막 층의 결과로 사전에 있는 262,144개 토큰 모두에 점수를 매기고, Softmax 함수로 확률로 바꿈. 숫자 하나를 내던 회귀용 신경망과 달리 출력이 후보마다의 확률임. 고를 때의 무작위성(temperature)은 0.3으로 낮춤. 구글 권장값은 1.0이지만, 여기서는 사이트 숫자를 정확히 옮기는 게 중요해서 확률 높은 후보 쪽으로 더 몰리게 했음.</p></div>
+    <div class="card hcard rv" style="--i:0"><div class="ill" data-ill="loop" aria-hidden="true"></div><h3><span class="n1">7</span>하나를 골라 붙이고, 다시 계산함</h3><p>고른 토큰을 문장 끝에 붙이고, 늘어난 문장으로 그다음 토큰을 고름. 끝을 뜻하는 토큰이 나오거나 512토큰에 이르면 멈춤. 앞에서 계산한 값은 저장해 두고 다시 쓰기 때문에, 토큰 하나를 붙일 때마다 처음부터 다시 계산하지는 않음.</p></div>
+    <div class="card hcard rv" style="--i:1"><div class="ill" data-ill="think" aria-hidden="true"></div><h3><span class="n1">8</span>생각 모드는 껐음</h3><p>Gemma 4에는 답하기 전에 생각 과정을 길게 쓰는 모드가 있음. 시스템 글 맨 앞에 &lt;|think|&gt; 토큰을 넣어야 켜지는데, 넣지 않았음. 켜면 어려운 문제는 더 잘 풀지만 답이 늦고 한도를 몇 배로 씀. 다만 26B 모델은 꺼도 빈 생각 칸을 먼저 내보내서, 중간 서버가 지우고 넘김.</p></div>
+    <div class="card hcard rv" style="--i:2"><div class="ill" data-ill="kb" aria-hidden="true"></div><h3><span class="n1">9</span>사이트 자료를 같이 넣음</h3><p>Gemma 4는 2025년 1월까지의 자료로 학습해서 이 사이트의 결과를 모름. 물어보면 그럴듯한 숫자를 지어낼 수 있음. 그래서 질문과 관련된 결과를 골라 질문 앞에 붙이고, 자료에 있는 숫자만 쓰라고 시킴. 검색해서 붙이는 방식(RAG)을 낱말 겹침으로 간단하게 만든 것임.</p></div>
+   </div>
+  </div>
+
+  <div class="part">
+   <h3 class="ph">3. 인공신경망 페이지, 처음 시도한 방법과 비교</h3>
+   <p class="pl">처음에는 과제 설명대로 모델을 이 컴퓨터에 설치해서 돌렸음(Qwen3.5 0.8B, 브라우저 안에서 실행). 대화는 됐지만 답이 부정확해서 지금 방식으로 바꿨음. 같은 질문 5개로 비교한 결과는 노션에 적어 둠.</p>
+   <div class="card rv" style="padding:20px 22px">
+    <div class="scroll"><table class="cmp">
+     <thead><tr><th></th><th>인공신경망 페이지의 신경망</th><th>처음 시도: Qwen3.5 0.8B</th><th>지금: Gemma 4 26B A4B</th></tr></thead>
+     <tbody>
+      <tr><td>학습으로 정하는 값</td><td>13~21개</td><td>약 8억 개</td><td class="now">약 252억 개 (토큰마다 38억 개만 씀)</td></tr>
+      <tr><td>층</td><td>은닉층 1개 (뉴런 4개)</td><td>여러 층</td><td class="now">30개 (층마다 전문가 128개)</td></tr>
+      <tr><td>입력</td><td>숫자 1~3개</td><td>토큰 최대 4,096개</td><td class="now">토큰 최대 262,144개</td></tr>
+      <tr><td>출력</td><td>숫자 하나 (예측값)</td><td colspan="2" class="now">다음 토큰 후보마다의 확률</td></tr>
+      <tr><td>학습</td><td>브라우저에서 3,000번 직접 함</td><td colspan="2" class="now">만든 회사가 미리 끝냄. 여기서는 계산만 함</td></tr>
+      <tr><td>계산하는 곳</td><td>이 컴퓨터의 CPU</td><td>이 컴퓨터의 그래픽 카드</td><td class="now">Cloudflare 데이터센터의 GPU</td></tr>
+      <tr><td>처음 준비</td><td>없음</td><td>모델 파일 405MB 내려받기</td><td class="now">없음</td></tr>
+      <tr><td>답하는 속도</td><td>—</td><td>초당 5.5~6.6토큰 (노트북 내장 그래픽)</td><td class="now" id="cmp-speed">시험 후 적음</td></tr>
+      <tr><td>질문 5개 시험</td><td>—</td><td>2개 정확</td><td class="now" id="cmp-score">시험 후 적음</td></tr>
+     </tbody>
+    </table></div>
+   </div>
+   <div class="why">
+    <div class="card rv" style="--i:0"><h3>온라인으로 바꿔서 나아진 점</h3><ul><li>그래픽 카드가 없는 컴퓨터나 휴대폰에서도 바로 됨.</li><li>모델 파일을 내려받지 않아도 됨.</li><li>모델이 커져서(전체 값은 약 30배, 토큰마다 쓰는 값은 약 5배) 숫자를 빼먹거나 엉뚱하게 답하는 일이 줄었음.</li><li>앞 대화를 이어서 물을 수 있게 됐음. 0.8B는 앞 대화를 넣으면 헷갈려서 질문마다 따로 답하게 했었음.</li></ul></div>
+    <div class="card rv" style="--i:1"><h3>대신 생긴 한계</h3><ul><li>인터넷이 끊기면 쓸 수 없음.</li><li>질문이 Cloudflare 서버를 거침. 처음 방식은 질문이 브라우저 밖으로 나가지 않았음.</li><li>하루 무료 한도(약 500번)를 넘으면 다음 날 오전 9시까지 멈춤.</li><li>중간 서버의 주소 확인은 브라우저 요청만 막음. 다른 프로그램이 주소를 꾸며 보내면 막지 못하고, 그때도 한도만 줄어들 뿐 요금은 나가지 않음.</li></ul></div>
+   </div>
   </div>
  </section>
 </main>
 <footer>
  <div class="wrap fgrid">
-  <div><p><b>AI 대화</b></p><p><a href="https://hwangjunkr.github.io/regression/">회귀분석 보기</a><br><a href="https://hwangjunkr.github.io/regression/neural-network.html">인공신경망 보기</a></p></div>
-  <div><p><b>쓴 것</b></p><p>언어 모델: Qwen3.5 (Alibaba Qwen 팀, Apache 2.0). 실행 도구: <a href="https://github.com/mlc-ai/web-llm">WebLLM</a> 0.2.86 (MLC, Apache 2.0). 모델 파일은 Hugging Face의 mlc-ai 저장소에서 내려받는다. 모델별 필요 그래픽 메모리는 WebLLM 설정값, 지능 지수는 Artificial Analysis(2026년 3월) 발표값이다.</p></div>
+  <div><p><b>AI 대화</b></p><p><a href="https://hwangjunkr.github.io/regression/">회귀분석 보기</a><br><a href="https://hwangjunkr.github.io/regression/neural-network.html">인공신경망 보기</a><br><a href="https://github.com/hwangjunkr/regression/blob/main/worker.js">중간 서버 코드 (worker.js)</a></p></div>
+  <div><p><b>쓴 것</b></p><p>언어 모델: Gemma 4 26B A4B (Google, Apache 2.0). 모델 구조 수치는 <a href="https://ai.google.dev/gemma/docs/core/model_card_4">Gemma 4 모델 카드</a>와 <a href="https://sebastianraschka.com/llm-architecture-gallery/models/gemma-4-26b-a4b/">Raschka의 구조 정리</a>를 따름. 실행: <a href="https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/">Cloudflare Workers AI</a>. 무료 한도와 Neurons 계산은 <a href="https://developers.cloudflare.com/workers-ai/platform/pricing/">Workers AI 요금 안내</a>를 따름.</p></div>
  </div>
 </footer>
-<script type="module">
+<script>
 /* ── 설정 ── */
-const CDN="https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.86/+esm";
-/* Qwen3.5의 "여기서 멈춤" 토큰. WebLLM 0.2.87에서 추가된 설정을 0.2.86에 그대로 넣는다. */
-const STOP_IDS=[248046,248044];
-const MODELS=[
-  {key:"0.8B",tag:"가벼움",mem:"약 1.6GB",iq:9},
-  {key:"2B",tag:"균형",mem:"약 2.2GB",iq:16},
-  {key:"4B",tag:"고품질",mem:"약 3.9GB",iq:27},
-  {key:"9B",tag:"가장 큼",mem:"약 6.4GB",iq:32}
-];
-const CHIPS=["안녕, 넌 누구야?","신경망이 정지거리에서 진 이유는?","증기압 결과를 설명해 줘","과적합이 뭐야?","RMSE는 어떻게 계산해?"];
+const API="https://regression-chat.hjun76057.workers.dev";   /* 중간 서버(Cloudflare Worker) 주소. 코드는 저장소의 worker.js */
+const MODEL_NAME="Gemma 4 26B A4B";
+const KEEP_TURNS=3;                                          /* 앞 대화는 최근 3번까지만 보냄 */
+const NEU_IN=9091/1e6,NEU_OUT=27273/1e6;                     /* 토큰 하나당 Neurons (Workers AI 요금 안내) */
+const CHIPS=["안녕, 넌 누구야?","신경망이 정지거리에서 진 이유는?","그럼 소나무는 어땠어?","RMSE는 어떻게 계산해?","증기압 결과를 설명해 줘","너는 어떻게 작동해?"];
 
-/* ── 사이트 자료: 질문에 나온 낱말로 관련된 것만 골라 모델에 넣는다 ── */
+/* ── 사이트 자료: 질문에 나온 낱말로 관련된 것만 골라 질문 앞에 붙인다 ── */
 const KB_BASE="이 사이트는 실측 데이터 6종(자동차 정지거리, 수은 증기압, 미국 인구, 효소 반응속도, 테다소나무 성장, 차량 연비)에 회귀분석과 인공신경망을 적용한 결과를 보여 준다. 인공신경망(은닉층 1개, 은닉 뉴런 4개)과 선형회귀의 오차(RMSE)를 비교했더니 6개 중 5개에서 신경망 오차가 더 작았고, 자동차 정지거리에서만 선형회귀가 더 정확했다.";
 const KB=[
-  {id:"summary",title:"사이트 요약",keys:["요약","사이트","전체","정리","결과가","무슨 사이트","뭐 하는"],text:KB_BASE},
+  {id:"summary",title:"사이트 요약",keys:["요약","사이트","전체","정리","결과가","무슨 사이트","뭐 하는","몇 개"],text:KB_BASE},
   {id:"cars",title:"자동차 정지거리",keys:["정지거리","자동차","속도","브레이크","cars","진 이유","졌","이긴"],
-   text:"자동차 정지거리: 신경망이 선형회귀에게 졌다. 처음 보는 시험 데이터 10대에서 신경망 오차는 13.44 ft, 선형회귀 오차는 11.26 ft였다. 진 이유는 같은 14 mph에서도 정지거리가 26~80 ft로 흩어져 있어서, 곡선을 써도 줄일 오차가 없었기 때문이다. 학습에 쓴 40대에서는 오히려 신경망이 더 잘 맞았다(신경망 14.97 ft, 선형회귀 15.90 ft). 학습한 점에만 맞춘 과적합이다."},
+   text:"자동차 정지거리: 신경망이 선형회귀에게 졌다. 처음 보는 시험 데이터 10대에서 신경망 오차는 13.44 ft, 선형회귀 오차는 11.26 ft였다(신경망이 19% 큼). 진 이유는 같은 14 mph에서도 정지거리가 26~80 ft로 흩어져 있어서, 곡선을 써도 줄일 오차가 없었기 때문이다. 학습에 쓴 40대에서는 오히려 신경망이 더 잘 맞았다(신경망 14.97 ft, 선형회귀 15.90 ft). 학습한 점에만 맞춘 과적합이다. 뉴런 수를 1~8개로 바꿔도 8번 모두 신경망 오차가 선형회귀의 1.16~1.22배였다."},
   {id:"pressure",title:"수은 증기압",keys:["증기압","수은","온도","압력","pressure"],
-   text:"수은 증기압: 신경망이 이겼다. 신경망 오차는 4.371 mmHg로, 선형회귀 오차 142.7 mmHg보다 97% 작았다. 증기압이 0℃ 0.0002 mmHg에서 360℃ 806 mmHg로 약 400만 배 커지는 급한 곡선이라 직선으로는 맞출 수 없었다. 점이 19개뿐이라 시험 데이터는 따로 두지 않았다."},
+   text:"수은 증기압: 신경망이 이겼다. 신경망 오차는 4.371 mmHg로, 선형회귀 오차 142.7 mmHg보다 97% 작았다. 조정 R²는 0.549에서 0.999로 올랐다. 증기압이 0℃ 0.0002 mmHg에서 360℃ 806 mmHg로 약 400만 배 커지는 급한 곡선이라 직선으로는 맞출 수 없었다. 점이 19개뿐이라 시험 데이터는 따로 두지 않았고, 처음 보는 온도에서도 이만큼 맞을지는 알 수 없다."},
   {id:"uspop",title:"미국 인구",keys:["인구","미국","연도","uspop"],
-   text:"미국 인구: 신경망이 이겼다. 신경망 오차는 3.245백만 명으로, 선형회귀 오차 17.14백만 명보다 81% 작았다. 직선이 틀리는 방향이 일정해서(1790~1820년과 1950~1970년에는 실제가 직선보다 많음) 곡선으로 메울 수 있었다."},
+   text:"미국 인구: 신경망이 이겼다. 신경망 오차는 3.245백만 명으로, 선형회귀 오차 17.14백만 명보다 81% 작았다. 조정 R²는 0.918에서 0.992로 올랐다. 직선이 틀리는 방향이 일정해서(1790~1820년과 1950~1970년에는 실제가 직선보다 많음) 곡선으로 메울 수 있었다. 점이 19개라 학습한 점으로 잰 값이다."},
   {id:"puromycin",title:"효소 반응속도",keys:["효소","반응속도","기질","농도","포화","puromycin"],
-   text:"효소 반응속도: 신경망이 이겼다. 신경망 오차는 8.515로, 선형회귀 오차 28.21보다 70% 작았다. 농도가 0.56 ppm을 넘으면 반응속도가 거의 오르지 않는 포화 곡선이다. 점이 12개뿐이라 은닉 뉴런을 3개로 줄였다."},
+   text:"효소 반응속도: 신경망이 이겼다. 신경망 오차는 8.515 counts/min²로, 선형회귀 오차 28.21보다 70% 작았다. 조정 R²는 0.660에서 0.845로 올랐다. 농도가 0.56 ppm을 넘으면 반응속도가 거의 오르지 않는 포화 곡선이다. 점이 12개뿐이라 은닉 뉴런을 3개로 줄였다."},
   {id:"loblolly",title:"테다소나무 성장",keys:["소나무","나무","테다","성장","높이","나이","loblolly"],
-   text:"테다소나무 성장: 신경망이 이겼다. 처음 보는 시험 데이터 17그루에서 신경망 오차는 2.012 ft로, 선형회귀 오차 3.719 ft보다 46% 작았다. 나무가 자랄수록 크는 속도가 줄어드는 곡선이라 신경망이 더 잘 맞혔다."},
-  {id:"mpg",title:"차량 연비",keys:["연비","공차중량","중량","마력","배기량","입력 수","mpg"],
-   text:"차량 연비: 신경망이 이겼다. 처음 보는 시험 데이터 78대에서 신경망 오차는 3.121 mpg로, 선형회귀 오차 3.689 mpg보다 15% 작았다. 입력은 공차중량, 마력, 배기량 3개였다. 입력을 6개로 늘리면 차이가 22%로 커졌다."},
+   text:"테다소나무 성장: 신경망이 이겼다. 처음 보는 시험 데이터 17그루에서 신경망 오차는 2.012 ft로, 선형회귀 오차 3.719 ft보다 46% 작았다. 나무가 자랄수록 크는 속도가 줄어드는 곡선이라 신경망이 더 잘 맞혔다. 은닉 뉴런을 1개만 써도 시험 오차가 2.064 ft로 선형회귀보다 나았다."},
+  {id:"mpg",title:"차량 연비",keys:["연비","공차중량","중량","마력","배기량","입력 수","입력을","mpg"],
+   text:"차량 연비: 신경망이 이겼다. 처음 보는 시험 데이터 78대에서 신경망 오차는 3.121 mpg로, 선형회귀 오차 3.689 mpg보다 15% 작았다. 입력은 공차중량, 마력, 배기량 3개였다. 공차중량만 넣으면 차이가 6%, 입력을 6개로 늘리면 22%로 커졌다. 선형회귀는 입력끼리 영향을 주고받는 관계를 담지 못하기 때문이다."},
   {id:"overfit",title:"과적합과 데이터 나누기",keys:["과적합","외우","시험 데이터","학습 데이터","나누","분할","일반화","뉴런 수","overfit"],
-   text:"과적합: 학습한 데이터에는 잘 맞지만 처음 보는 데이터에서는 틀리는 현상이다. 이것을 확인하려고 점이 30개 이상인 데이터는 80%로 학습하고 나머지 20%로 시험했다. 예를 들어 자동차 정지거리에서는 학습 데이터에서는 신경망이 이겼지만 시험 데이터에서는 졌다."},
+   text:"과적합: 학습한 데이터에는 잘 맞지만 처음 보는 데이터에서는 틀리는 현상이다. 이것을 확인하려고 점이 30개 이상인 데이터는 80%로 학습하고 나머지 20%로 시험했다. 예를 들어 자동차 정지거리에서는 학습 데이터에서는 신경망이 이겼지만 시험 데이터에서는 졌다. 증기압, 미국 인구, 효소 반응속도는 점이 30개가 안 돼 시험 데이터가 없다."},
   {id:"method",title:"계산 방법",keys:["rmse","오차","계산","방법","표준화","학습률","경사하강","시그모이드","조정","r²","r2","은닉","뉴런"],
-   text:"계산 방법: RMSE는 네 단계로 계산한다. 1) 실제값과 예측값의 차이를 구한다. 2) 그 차이를 제곱한다. 3) 제곱한 값들의 평균을 낸다. 4) 평균에 제곱근을 씌운다. 신경망은 은닉층 1개(뉴런 4개, 시그모이드)이고, 경사하강법으로 3,000번, 학습률 0.3으로 학습했다. 조정 R²는 1 − (1 − R²)(n − 1)/(n − p)이다."},
+   text:"계산 방법: RMSE는 네 단계로 계산한다. 1) 실제값과 예측값의 차이를 구한다. 2) 그 차이를 제곱한다. 3) 제곱한 값들의 평균을 낸다. 4) 평균에 제곱근을 씌운다. 단위가 예측하는 값과 같아 '평균적으로 이만큼 틀림'으로 읽는다. 신경망은 은닉층 1개(뉴런 4개, 시그모이드)이고, 입력을 평균 0, 표준편차 1로 표준화한 뒤 경사하강법으로 3,000번, 학습률 0.3으로 학습했다. 조정 R²는 1 − (1 − R²)(n − 1)/(n − p)이다."},
   {id:"regression",title:"회귀분석 페이지",keys:["회귀","직선","최소제곱","다항식","지수","거듭제곱","로지스틱","로그","기울기","절편"],
-   text:"회귀분석 페이지: 직선 y = ax + b를 최소제곱법과 경사하강법으로 구한다. 자동차 정지거리에서는 a = 3.9324, b = −17.579였다. 곡선(다항식, 지수, 거듭제곱, 로그, 포화, 로지스틱)도 맞춰 보고 조정 R²로 비교한다. 자동차 정지거리에서는 거듭제곱 모형이 조정 R² 0.6584로 가장 좋았다."},
-  {id:"llm",title:"이 대화 페이지",keys:["너는","넌 ","누구","llm","qwen","모델","토큰","webllm","webgpu","브라우저","소개","어떻게 답"],
-   text:"자기소개: 저는 이 사이트의 안내 도우미입니다. 오픈소스 언어 모델 Qwen3.5로 움직이고, 서버 없이 이 컴퓨터의 그래픽 카드로 계산합니다. 질문과 답은 브라우저 밖으로 나가지 않습니다. 회귀분석과 인공신경망 결과를 물어보면 답해 드립니다."}
+   text:"회귀분석 페이지: 직선 y = ax + b를 최소제곱법과 경사하강법으로 구한다. 자동차 정지거리에서는 a = 3.9324, b = −17.579였고, 경사하강법(학습률 0.05)도 146번 만에 같은 답에 수렴했다. 곡선(다항식, 지수, 거듭제곱, 로그, 포화, 로지스틱)도 맞춰 보고 조정 R²로 비교한다. 자동차 정지거리에서는 거듭제곱 모형이 조정 R² 0.6584로 가장 좋았다."},
+  {id:"llm",title:"이 대화 페이지",keys:["너는","넌 ","누구","llm","gemma","젬마","모델","cloudflare","클라우드플레어","서버","소개","이름"],
+   text:"자기소개: 이 사이트의 안내 도우미다. 구글의 오픈소스 언어 모델 Gemma 4 26B A4B(Apache 2.0, 2026년 4월 공개)로 움직인다. 질문은 Cloudflare의 중간 서버(Worker)를 거쳐 Cloudflare 데이터센터의 GPU에서 계산되고, 답은 한 조각씩 돌아온다. 회귀분석과 인공신경망 결과를 물어보면 사이트 자료를 참고해 답한다. 처음에는 Qwen3.5 0.8B를 브라우저에 설치해 시험했는데, 질문 5개 중 2개만 정확해서 지금 모델로 바꿨다."},
+  {id:"how",title:"모델이 작동하는 방식",keys:["작동","원리","어떻게 돌아","어떻게 답","전문가","moe","어텐션","attention","토큰","파라미터","층","트랜스포머"],
+   text:"작동 방식: 질문을 토큰으로 자르고(토큰 사전 262,144개) 토큰마다 벡터(임베딩)로 바꾼 뒤 30개 층을 지난다. 층마다 어텐션이 앞 글 가운데 중요한 부분을 살피는데, 25개 층은 바로 앞 1,024토큰만, 5개 층은 글 전체를 본다. 층마다 작은 신경망(전문가)이 128개 있고, 토큰마다 8개와 공용 전문가 1개만 계산한다. 그래서 전체 값 약 252억 개 중 약 38억 개만 쓴다. 마지막에 262,144개 토큰 후보의 확률을 Softmax로 계산해 하나를 고르고, 답이 끝날 때까지 되풀이한다. 한 번에 최대 262,144토큰을 읽는다. 원리는 인공신경망 페이지의 신경망처럼 가중치를 곱해 더하고 활성화 함수를 거치는 것이다."}
 ];
 function pick(q){const s=String(q).toLowerCase();
   return KB.map(k=>({k,n:k.keys.reduce((a,w)=>a+(s.includes(w.toLowerCase())?1:0),0)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,3).map(x=>x.k);}
-const SYS="이 대화에서 당신은 웹사이트 안내 도우미입니다. 자료에 있는 숫자만 쓰고, 없는 숫자는 지어내지 마세요. 존댓말로 답하세요.";
-/* 자료는 질문 바로 앞에 넣고, 옮겨 적지 말라고 시킨다. 작은 모델은 자료를 시스템 글에 넣으면 그대로 베껴 쓰는 일이 잦았다. */
-function userText(q,chunks){return (chunks.length?"[참고 자료]\n"+chunks.map(c=>c.text).join("\n")+"\n\n":"")+"[질문]\n"+q+"\n\n"+(chunks.length?"위 자료만 보고 질문에 한국어 2문장으로 답하세요. 자료를 옮겨 적지 마세요.":"한국어 2문장으로 답하세요.");}
-const STOPS=["[참고","[질문","자료:","\n\n답:"];
+const SYS="당신은 '회귀분석과 인공신경망' 과제 사이트의 안내 도우미입니다.\n1) 질문 앞에 [참고 자료]가 있으면 그 내용을 근거로 답하고, 자료에 있는 숫자는 그대로 쓰세요.\n2) 이 사이트의 결과 숫자가 자료에 없으면 지어내지 말고 '사이트 자료에는 없음'이라고 말하세요.\n3) 회귀, 신경망, LLM 같은 일반 개념은 아는 대로 설명해도 됩니다.\n4) 한국어 존댓말로 2~4문장으로 답하세요. 단계가 있을 때만 짧은 번호 목록을 쓰세요.";
+function userText(q,chunks){return chunks.length?"[참고 자료]\n"+chunks.map(c=>"- "+c.text).join("\n")+"\n\n[질문]\n"+q:q;}
+
 /* ── 상태와 화면 도구 ── */
 const $=id=>document.getElementById(id);
 const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const S={gpu:false,f16:true,sel:"0.8B",lib:null,engine:null,id:null,loading:false,busy:false,history:[]};
+const S={busy:false,history:[],ctrl:null,online:null};
 const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const fmt=t=>esc(t).replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/`([^`\n]+)`/g,"<code>$1</code>");
-/* 모델이 내보내는 생각 과정(<think>…</think>)은 화면에서 뺀다 */
-function clean(raw){let t=String(raw).replace(/<think>[\s\S]*?<\/think>/g,"");const i=t.indexOf("<think>");
-  if(i>=0)return {text:t.slice(0,i).trim(),thinking:true};
-  t=t.replace(/<\/?(t|th|thi|thin|think)?$/,"").replace(/^\s*답\s*:\s*/,"").split(/\n\s*답\s*:/)[0];/* 태그가 반쯤 들어온 조각은 숨긴다 */
-  return {text:t.replace(/^\s+/,""),thinking:false};}
-const modelId=key=>`Qwen3.5-${key}-${S.f16?"q4f16_1":"q4f32_1"}-MLC`;
-function setStat(html,raw){$("pstat").innerHTML=html||"";$("praw").textContent=raw||"";}
-function setBar(p,done){$("pfill").style.width=Math.max(0,Math.min(1,p))*100+"%";$("pbar").classList.toggle("done",!!done);}
+/* 혹시 중간 서버에서 덜 걸러진 생각 칸이 오면 여기서 한 번 더 지운다 */
+const tidy=t=>String(t).replace(/<\|channel\|?>[\s\S]*?<\|?channel\|>/g,"").replace(/<\|channel[\s\S]*$/,"").replace(/^\s+/,"");
+function setDev(cls,text){const d=$("dev");d.className="dev "+cls;$("devt").textContent=text;}
 
-/* ── 장치 확인 ── */
-async function checkDevice(){const el=$("dev");
-  const bad=m=>{S.gpu=false;el.className="dev bad";el.textContent=m;$("load").disabled=true;};
-  if(!("gpu" in navigator))return bad("이 브라우저는 WebGPU를 지원하지 않아 모델을 돌릴 수 없습니다. 최신 Chrome이나 Edge로 열어 주세요.");
-  try{const ad=await navigator.gpu.requestAdapter({powerPreference:"high-performance"});
-    if(!ad)return bad("그래픽 장치를 찾지 못했습니다. 브라우저 설정에서 하드웨어 가속이 켜져 있는지 확인해 주세요.");
-    S.f16=ad.features.has("shader-f16");const info=ad.info||{},name=[info.vendor,info.architecture].filter(Boolean).join(" ");
-    S.gpu=true;el.className="dev";el.textContent=`WebGPU를 쓸 수 있습니다${name?` (그래픽 장치: ${name})`:""}.`+(S.f16?"":" 이 장치는 16비트 연산을 지원하지 않아 조금 더 큰 모델 파일을 씁니다.");
-    $("load").disabled=false;
-  }catch(e){bad("그래픽 장치를 확인하다가 문제가 생겼습니다. 최신 Chrome이나 Edge로 다시 열어 주세요.");}}
-
-/* ── 모델 고르기와 불러오기 ── */
-function drawModels(){$("mopts").innerHTML=MODELS.map(m=>`<label class="mopt"><input type="radio" name="m" value="${m.key}" ${m.key===S.sel?"checked":""}><span class="nm">Qwen3.5 ${m.key}<small>${m.tag}, 지능 지수 ${m.iq}</small></span><span class="mem">그래픽 메모리 ${m.mem}</span></label>`).join("");
-  $("mopts").querySelectorAll("input").forEach(r=>r.addEventListener("change",()=>{S.sel=r.value;if(S.id&&S.id!==modelId(S.sel))$("load").textContent="이 모델로 바꾸기";else if(S.id)$("load").textContent="불러옴";}));}
-function onProgress(p){const pr=typeof p.progress==="number"?p.progress:0,t=String(p.text||"");setBar(pr);
-  const stage=/fetch/i.test(t)?"모델 파일을 내려받는 중":/cache/i.test(t)?"저장해 둔 모델을 불러오는 중":/shader|gpu/i.test(t)?"그래픽 카드에 올리는 중":/finish/i.test(t)?"거의 끝났습니다":"준비하는 중";
-  setStat(`<b>${stage}</b> ${Math.round(pr*100)}%`,t);}
-function explain(e){const m=String(e&&e.message||e||"");
-  if(/dynamically imported module|importing a module|Failed to resolve module/i.test(m))return "실행 도구(WebLLM)를 받지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.";
-  if(/NO_MODEL/.test(m))return "고른 모델을 실행 도구의 목록에서 찾지 못했습니다. 다른 크기를 골라 주세요.";
-  if(/shader-f16/i.test(m))return "이 그래픽 장치는 16비트 연산을 지원하지 않습니다. 다시 누르면 다른 형식의 파일로 시도합니다.";
-  if(/out of memory|OOM|allocation|device.*lost|lost.*device|memory/i.test(m))return "그래픽 메모리가 모자랍니다. 더 작은 모델을 골라 주세요.";
-  if(/Failed to fetch|NetworkError|network|fetch|CSP|Content Security Policy|Cache/i.test(m))return "모델 파일을 내려받지 못했습니다. 인터넷 연결을 확인해 주세요. 이 페이지를 다른 화면 안에 끼워서 열었다면 내려받기가 막혀 있을 수 있으니, 사이트 주소로 직접 열어 주세요.";
-  if(/WebGPU|adapter|GPU/i.test(m))return "그래픽 장치를 쓸 수 없습니다. 최신 Chrome이나 Edge에서 하드웨어 가속을 켜고 다시 열어 주세요.";
-  return "모델을 불러오지 못했습니다.";}
-async function loadModel(){if(S.loading||S.busy||!S.gpu)return;const id=modelId(S.sel);if(S.engine&&S.id===id)return;
-  S.loading=true;$("load").disabled=true;$("load").textContent="불러오는 중";setBar(0);setStat("<b>실행 도구를 불러오는 중</b>");lockChat(true);
-  try{
-    if(!S.lib)S.lib=await import(CDN);
-    const lib=S.lib,list=lib.prebuiltAppConfig.model_list;
-    if(!list.some(m=>m.model_id===id))throw new Error("NO_MODEL");
-    const patch=m=>{if(!/^Qwen3\.5-/.test(m.model_id))return m;const ov=m.overrides||{},cc=ov.conv_config||{};
-      return cc.stop_token_ids?m:{...m,overrides:{...ov,conv_config:{...cc,stop_token_ids:STOP_IDS}}};};
-    const appConfig={...lib.prebuiltAppConfig,model_list:list.map(patch)};
-    if(S.engine){try{await S.engine.unload();}catch(_){ }S.engine=null;S.id=null;}
-    S.engine=await lib.CreateMLCEngine(id,{appConfig,initProgressCallback:onProgress});
-    /* 첫 계산은 그래픽 카드가 계산 방법을 준비하느라 오래 걸린다(시험한 노트북에서 약 1분). 여기서 미리 한 번 해 둔다. */
-    const tw=performance.now(),wt=setInterval(()=>setStat(`<b>처음 계산을 준비하는 중</b> ${Math.round((performance.now()-tw)/1000)}초`,"첫 답이 늦어지지 않도록 미리 한 번 계산해 둡니다. 컴퓨터에 따라 1분 넘게 걸릴 수 있습니다."),1000);
-    setStat("<b>처음 계산을 준비하는 중</b>","첫 답이 늦어지지 않도록 미리 한 번 계산해 둡니다. 컴퓨터에 따라 1분 넘게 걸릴 수 있습니다.");
-    try{await S.engine.chat.completions.create({messages:[{role:"user",content:"안녕"}],max_tokens:2,extra_body:{enable_thinking:false}});}catch(_){ }finally{clearInterval(wt);}
-    try{await S.engine.resetChat();}catch(_){ }
-    S.id=id;S.history=[];setBar(1,true);setStat(`<b>준비됐습니다.</b> Qwen3.5 ${S.sel}`);
-    $("s-model").textContent=`Qwen3.5 ${S.sel}`;$("load").textContent="불러옴";$("unload").hidden=false;
-    $("empty")&&($("empty").innerHTML="<b>무엇이든 물어보세요</b>아래 질문을 눌러 시작해도 됩니다. 사이트 결과를 물으면 관련 자료를 함께 넣어 답합니다.");
-    lockChat(false);$("q").focus();
-  }catch(e){console.error(e);if(/shader-f16/i.test(String(e&&e.message)))S.f16=false;
-    setBar(0);setStat(`<b>${esc(explain(e))}</b>`,String(e&&e.message||e).slice(0,220));$("load").textContent="다시 시도";lockChat(!S.engine);
-  }finally{S.loading=false;$("load").disabled=!S.gpu;}}
-async function unloadModel(){if(S.busy||S.loading||!S.engine)return;try{await S.engine.unload();}catch(_){ }
-  S.engine=null;S.id=null;S.history=[];$("unload").hidden=true;$("load").textContent="모델 불러오기";$("s-model").textContent="불러오지 않음";setBar(0);setStat("모델을 내렸습니다. 내려받은 파일은 브라우저에 남아 있어 다시 불러올 때는 빠릅니다.");lockChat(true);}
-function lockChat(lock){const on=!lock&&!!S.engine;$("q").disabled=!on;$("send").disabled=!on;$("reset").disabled=!on;
-  $("q").placeholder=on?"질문을 적고 Enter를 누르세요 (줄바꿈은 Shift+Enter)":"모델을 불러오면 질문할 수 있습니다";
-  document.querySelectorAll("#chips button").forEach(b=>b.disabled=!on);}
+/* ── 연결 확인 ── */
+async function checkServer(){
+  try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000);
+    const r=await fetch(API,{signal:c.signal,cache:"no-store"});clearTimeout(tm);const j=await r.json();
+    if(!j.ok)throw 0;S.online=true;setDev("ok",`연결됨. ${MODEL_NAME}가 답할 준비가 되어 있음.`);
+  }catch(e){S.online=false;setDev("bad","중간 서버에 연결하지 못했음. 인터넷 연결을 확인하고 새로고침해 주세요.");}}
 
 /* ── 대화 ── */
 function addMsg(role,html){const e=$("empty");if(e)e.remove();const w=document.createElement("div");w.className="msg "+role;
   const b=document.createElement("div");b.className="bub";b.innerHTML=html;w.appendChild(b);$("msgs").appendChild(w);$("msgs").scrollTop=$("msgs").scrollHeight;return {w,b};}
-function buildMessages(q,chunks,useKb){return [{role:"system",content:SYS},{role:"user",content:userText(q,useKb?chunks:[])}];}
-async function ask(q){q=String(q||"").trim();if(!q||S.busy||!S.engine)return;
-  S.busy=true;$("q").value="";grow();$("send").hidden=true;$("stop").hidden=false;$("q").disabled=true;$("reset").disabled=true;
-  document.querySelectorAll("#chips button").forEach(b=>b.disabled=true);
-  addMsg("user",esc(q));const useKb=$("useKb").checked,chunks=useKb?pick(q):[],{w,b}=addMsg("ai",'<span class="think">질문을 읽는 중</span><span class="cursor"></span>');
-  let raw="",usage=null,pieces=0,t0=performance.now(),failed=null,stopped=false;S.onStop=()=>{stopped=true;};
-  const tq=performance.now(),tick=setInterval(()=>{if(!raw){const t=b.querySelector(".think");if(t)t.textContent=`질문을 읽는 중 ${Math.round((performance.now()-tq)/1000)}초`;}},1000);
-  const run=async withHistory=>{raw="";pieces=0;t0=performance.now();
-    const stream=await S.engine.chat.completions.create({messages:buildMessages(q,chunks,useKb,withHistory),stream:true,stream_options:{include_usage:true},temperature:0,max_tokens:200,stop:STOPS,extra_body:{enable_thinking:false}});
-    for await(const ch of stream){const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content;if(d){raw+=d;pieces++;const c=clean(raw);
-        b.innerHTML=(c.text?fmt(c.text):'<span class="think">답을 준비하는 중</span>')+'<span class="cursor"></span>';$("msgs").scrollTop=$("msgs").scrollHeight;}
-      if(ch.usage)usage=ch.usage;}};
-  try{try{await run(true);}catch(e){if(/context|window|exceed|too long/i.test(String(e&&e.message))&&S.history.length){S.history=[];await run(false);}else throw e;}}
-  catch(e){failed=e;console.error(e);}
-  clearInterval(tick);
-  const c=clean(raw),secs=(performance.now()-t0)/1000;
-  if(failed&&!c.text){b.className="bub err";b.textContent=/memory|lost|OOM/i.test(String(failed.message))?"그래픽 메모리가 모자라 답을 만들지 못했습니다. 더 작은 모델로 바꿔 주세요.":"답을 만들다가 문제가 생겼습니다. 다시 물어봐 주세요.";}
-  else if(!c.text){b.className="bub err";b.textContent=stopped?"답이 나오기 전에 멈췄습니다.":c.thinking?"모델이 생각만 하다가 답을 내지 못했습니다. 다시 물어봐 주세요.":"답이 비어 있습니다. 다시 물어봐 주세요.";}
-  else{const text=c.text;b.innerHTML=fmt(text)+(stopped?' <span class="think">(여기서 멈춤)</span>':"");
-    S.history.push({role:"user",content:q},{role:"assistant",content:text});
+function buildMessages(q,chunks,useHist){const h=useHist?S.history.slice(-KEEP_TURNS*2):[];
+  return [{role:"system",content:SYS},...h,{role:"user",content:userText(q,chunks)}];}
+function sentView(msgs){const label={system:"규칙 글 (system)",user:"질문 (user)",assistant:"앞의 답 (assistant)"};
+  return msgs.map(m=>`<b>[${label[m.role]}]</b>\n${esc(m.content)}`).join("\n\n");}
+function errText(code,status){
+  if(code==="quota")return "오늘 쓸 수 있는 무료 한도를 다 썼음. 매일 오전 9시에 다시 채워지니 그 뒤에 물어봐 주세요.";
+  if(code==="busy")return "1분 안에 질문을 너무 많이 보냈음. 잠시 뒤에 다시 물어봐 주세요.";
+  if(code==="long")return "보낸 글이 너무 김. 대화를 지우거나 질문을 줄여서 다시 물어봐 주세요.";
+  if(code==="origin")return "이 주소에서는 중간 서버를 쓸 수 없음. hwangjunkr.github.io에서 열어 주세요.";
+  if(code==="net")return "중간 서버에 닿지 못했음. 인터넷 연결을 확인해 주세요.";
+  return `답을 만들다가 문제가 생겼음${status?` (${status})`:""}. 다시 물어봐 주세요.`;}
+function lock(on){S.busy=on;$("send").hidden=on;$("stop").hidden=!on;$("q").disabled=on;$("reset").disabled=on;
+  document.querySelectorAll("#chips button").forEach(b=>b.disabled=on);}
+
+async function ask(q){q=String(q||"").trim();if(!q||S.busy)return;
+  lock(true);$("q").value="";grow();addMsg("user",esc(q));
+  const useKb=$("useKb").checked,useHist=$("useHist").checked,chunks=useKb?pick(q):[],msgs=buildMessages(q,chunks,useHist);
+  const {w,b}=addMsg("ai",'<span class="think">질문을 보내는 중</span><span class="cursor"></span>');
+  let text="",info=null,err=null,stopped=false,ttft=0;const t0=performance.now();
+  const tick=setInterval(()=>{if(!text){const t=b.querySelector(".think");if(t)t.textContent=`답을 기다리는 중 ${((performance.now()-t0)/1000).toFixed(0)}초`;}},1000);
+  S.ctrl=new AbortController();
+  try{
+    const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs}),signal:S.ctrl.signal});
+    if(!r.ok){let j={};try{j=await r.json();}catch(_){ }throw {code:j.error,status:r.status};}
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+    for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf("\n\n"))>=0){const ev=buf.slice(0,i).trim();buf=buf.slice(i+2);
+        if(!ev.startsWith("data:"))continue;const d=ev.slice(5).trim();if(d==="[DONE]")continue;let j;try{j=JSON.parse(d);}catch(_){continue;}
+        if(typeof j.t==="string"){if(!ttft)ttft=performance.now()-t0;text+=j.t;}
+        else if(typeof j.r==="string")text=j.r;
+        else if(j.error)err={code:j.error};
+        else if("ms" in j)info=j;
+        if(typeof j.t==="string"||typeof j.r==="string"){b.innerHTML=fmt(tidy(text))+'<span class="cursor"></span>';$("msgs").scrollTop=$("msgs").scrollHeight;}}}
+  }catch(e){if(e&&e.name==="AbortError")stopped=true;else err=e&&e.code!==undefined?e:{code:"net"};}
+  clearInterval(tick);S.ctrl=null;
+  const out=tidy(text).trim(),secs=(performance.now()-t0)/1000;
+  if(!out){b.className="bub err";b.textContent=stopped?"답이 나오기 전에 멈췄음.":errText(err&&err.code,err&&err.status);}
+  else{b.innerHTML=fmt(out)+(stopped?' <span class="think">(여기서 멈춤)</span>':"");
+    S.history.push({role:"user",content:q},{role:"assistant",content:out});
     const m=document.createElement("div");m.className="meta";
-    m.innerHTML=!useKb?`<span>자료 없이 답함</span>`:chunks.length?`<span>넣어 준 자료</span>`+chunks.map(k=>`<span class="tag">${esc(k.title)}</span>`).join(""):`<span>관련 자료를 찾지 못해 자료 없이 답함</span>`;w.appendChild(m);
-    const ex=usage&&usage.extra||{},sp=ex.decode_tokens_per_s;
-    $("s-speed").textContent=sp?`초당 ${sp.toFixed(1)}토큰`:(secs>0?`초당 약 ${(pieces/secs).toFixed(1)}조각`:"—");
-    $("s-tok").textContent=usage&&usage.completion_tokens?`${usage.completion_tokens}토큰`:`${pieces}조각`;
-    $("s-in").textContent=usage&&usage.prompt_tokens?`${usage.prompt_tokens}토큰`:"—";}
-  S.busy=false;$("send").hidden=false;$("stop").hidden=true;lockChat(false);$("msgs").scrollTop=$("msgs").scrollHeight;$("q").focus();}
+    m.innerHTML=(!useKb?`<span>자료 없이 답함</span>`:chunks.length?`<span>넣어 준 자료</span>`+chunks.map(k=>`<span class="tag">${esc(k.title)}</span>`).join(""):`<span>관련 자료를 찾지 못해 자료 없이 답함</span>`)+
+      `<details class="sent"><summary>보낸 글 보기</summary><pre>${sentView(msgs)}</pre></details>`;
+    w.appendChild(m);
+    const u=info&&info.usage||{},pin=u.prompt_tokens,pout=u.completion_tokens;
+    const neu=typeof u.neurons==="number"?u.neurons:(pin&&pout?pin*NEU_IN+pout*NEU_OUT:null);
+    $("s-ttft").textContent=ttft?`${(ttft/1000).toFixed(1)}초`:"—";
+    $("s-time").textContent=`${secs.toFixed(1)}초`;
+    $("s-in").textContent=pin?`${pin.toLocaleString()}토큰`:"—";
+    $("s-tok").textContent=pout?`${pout.toLocaleString()}토큰`:"—";
+    $("s-neu").textContent=neu!=null?`${neu.toFixed(1)} Neurons`:"—";}
+  lock(false);$("msgs").scrollTop=$("msgs").scrollHeight;$("q").focus();}
 function grow(){const t=$("q");t.style.height="auto";t.style.height=Math.min(140,t.scrollHeight)+"px";}
-function resetChat(){if(S.busy)return;S.history=[];try{S.engine&&S.engine.resetChat&&S.engine.resetChat();}catch(_){ }
-  $("msgs").innerHTML='<div class="empty" id="empty"><b>대화를 지웠습니다</b>새로 물어보세요.</div>';["s-speed","s-tok","s-in"].forEach(i=>$(i).textContent="—");}
+function resetChat(){if(S.busy)return;S.history=[];
+  $("msgs").innerHTML='<div class="empty" id="empty"><b>대화를 지웠음</b>새로 물어보세요.</div>';["s-ttft","s-time","s-in","s-tok","s-neu"].forEach(i=>$(i).textContent="—");}
 
 /* ── 설명 그림 ── */
-function drawHow(){const v=n=>`var(--${n})`,ink=v("ink"),soft=v("soft"),pos=v("pos"),fit=v("fit");
-  const box=g=>`<svg viewBox="0 0 520 132" role="img" xmlns="http://www.w3.org/2000/svg"><rect x=".5" y=".5" width="519" height="131" rx="6" fill="${v("paper")}" stroke="${v("fine")}"/>${g}</svg>`;
+function drawHow(){const v=n=>`var(--${n})`,ink=v("ink"),soft=v("soft"),pos=v("pos"),fit=v("fit"),wash=v("wash");
+  const box=(g,h=132,wd=520)=>`<svg viewBox="0 0 ${wd} ${h}" role="img" xmlns="http://www.w3.org/2000/svg"><rect x=".5" y=".5" width="${wd-1}" height="${h-1}" rx="6" fill="${v("paper")}" stroke="${v("fine")}"/>${g}</svg>`;
   const T=(x,y,t,o="")=>`<text x="${x}" y="${y}" font-size="13" ${/fill=/.test(o)?"":`fill="${soft}"`} ${o}>${esc(t)}</text>`;
-  const pill=(x,y,w,t,fill,col)=>`<rect x="${x}" y="${y}" width="${w}" height="32" rx="6" fill="${fill}" stroke="${ink}" stroke-opacity=".25"/><text x="${x+w/2}" y="${y+21}" text-anchor="middle" font-size="14" fill="${col||ink}">${esc(t)}</text>`;
-  const arrow=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${soft}" stroke-width="1.5" marker-end="url(#ah)"/>`;
+  const pill=(x,y,w,t,fill,col,h=32)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${ink}" stroke-opacity=".25"/><text x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle" font-size="14" fill="${col||ink}">${esc(t)}</text>`;
+  const arrow=(x1,y1,x2,y2,dash)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${soft}" stroke-width="1.5" ${dash?'stroke-dasharray="5 4"':""} marker-end="url(#ah)"/>`;
   const defs=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${soft}"/></marker></defs>`;
+  const node=(x,y,w,h,t1,t2,fill,col)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${ink}" stroke-opacity=".25"/><text x="${x+w/2}" y="${y+h/2-3}" text-anchor="middle" font-size="15" font-weight="600" fill="${col||ink}">${esc(t1)}</text><text x="${x+w/2}" y="${y+h/2+16}" text-anchor="middle" font-size="12" fill="${col?col:soft}" opacity=".85">${esc(t2)}</text>`;
   const I={
+   flow(){const W=1040,H=190,y=50,h=66;return `<svg viewBox="0 0 ${W} ${H}" role="img" xmlns="http://www.w3.org/2000/svg">${defs}`+
+     node(20,y,200,h,"이 브라우저","질문 + 고른 자료","#fff")+node(300,y,210,h,"중간 서버","Cloudflare Worker",wash,pos)+node(590,y,210,h,"Gemma 4 26B A4B","Cloudflare 데이터센터 GPU",ink,"#fff")+
+     arrow(224,y+22,296,y+22)+arrow(514,y+22,586,y+22)+
+     T(260,y-10,"① 보냄",'text-anchor="middle" font-size="12"')+T(550,y-10,"② 키 없이 호출",'text-anchor="middle" font-size="12"')+
+     `<path d="M695 ${y+h+4} C695 ${y+h+50} 120 ${y+h+50} 120 ${y+h+8}" fill="none" stroke="${fit}" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>`+
+     T(408,y+h+56,"③ 답을 토큰 하나씩 바로 돌려보냄 (스트리밍)",'text-anchor="middle" font-size="12.5" fill="'+fit+'"')+
+     `<rect x="850" y="${y}" width="170" height="${h}" rx="8" fill="none" stroke="${soft}" stroke-dasharray="4 4"/>`+T(935,y+28,"API 키",'text-anchor="middle" font-size="13" fill="'+ink+'"')+T(935,y+48,"페이지에 없음",'text-anchor="middle" font-size="12"')+
+     T(20,24,"질문 하나가 오가는 길",'font-size="13" fill="'+ink+'"')+`</svg>`;},
+   mini(){const W=520,H=64;return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${defs}`+pill(4,16,128,"이 브라우저","#fff",ink)+arrow(136,32,184,32)+pill(188,16,140,"중간 서버",wash,pos)+arrow(332,32,380,32)+pill(384,16,132,"Cloudflare GPU",ink,"#fff")+`</svg>`;},
    tok(){const ws=[["신경망",62],["은",34],["언제",48],["직선",48],["을",34],["이길",48],["까",34]];let x=22,g="";
-     ws.forEach(([t,w],i)=>{g+=pill(x,42,w,t,"#fff")+`<text x="${x+w/2}" y="94" text-anchor="middle" font-size="12" fill="${pos}" class="num">${i+1}번</text>`;x+=w+8;});
-     return box(g+T(22,26,"문장을 조각으로 자르고 번호를 붙인다")+T(22,120,"예시다. 실제로 자르는 위치는 모델마다 다르다.",'font-size="11.5"'));},
+     ws.forEach(([t,w],i)=>{g+=pill(x,42,w,t,"#fff")+`<text x="${x+w/2}" y="94" text-anchor="middle" font-size="12" fill="${pos}" class="num">${[12034,890,4471,9318,1203,20877,311][i]}</text>`;x+=w+8;});
+     return box(g+T(22,26,"문장을 조각으로 자르고 사전 번호로 바꿈")+T(22,120,"예시임. 실제 자르는 위치와 번호는 모델이 정함.",'font-size="11.5"'));},
+   emb(){let g=pill(22,46,74,"직선","#fff")+T(59,100,"번호 9318",'text-anchor="middle" font-size="12" class="num" fill="'+pos+'"')+arrow(102,62,150,62);
+     const vals=[.8,-.3,.5,-.9,.2,.6,-.5,.1,.9,-.2];vals.forEach((a,i)=>{const x=158+i*30;g+=`<rect x="${x}" y="46" width="26" height="32" rx="3" fill="${a>0?pos:v("neg")}" opacity="${(.2+Math.abs(a)*.75).toFixed(2)}"/>`;});
+     g+=T(462,67,"…",'font-size="16"');
+     return box(g+T(22,26,"번호마다 미리 학습해 둔 숫자 묶음(벡터)을 꺼냄")+T(158,100,"청록은 양수, 자홍은 음수. 진할수록 큼 (예시)",'font-size="11.5"'));},
+   layers(){let g="";for(let i=0;i<30;i++){const gl=(i%6)===5,x=22+i*16;g+=`<rect x="${x}" y="${gl?34:44}" width="12" height="${gl?56:46}" rx="2" fill="${gl?fit:pos}" opacity="${gl?1:.45}"/>`;}
+     g+=arrow(22,104,498,104)+T(22,122,"입력 쪽",'font-size="11.5"')+T(498,122,"출력 쪽",'text-anchor="end" font-size="11.5"');
+     g+=`<rect x="300" y="12" width="10" height="10" rx="2" fill="${pos}" opacity=".45"/>`+T(314,21,"가까운 글만 (25층)",'font-size="11.5"')+`<rect x="420" y="12" width="10" height="10" rx="2" fill="${fit}"/>`+T(434,21,"전체 (5층)",'font-size="11.5"');
+     return box(g+T(22,21,"층 30개",'fill="'+ink+'"'));},
+   attn(){let g="";const n=26,x0=22,cw=17;
+     for(let r=0;r<2;r++){const y=r?84:40;for(let i=0;i<n;i++){const x=x0+i*cw,cur=i===n-1,on=r===1||i>=n-8;g+=`<rect x="${x}" y="${y}" width="13" height="18" rx="2" fill="${cur?ink:on?(r?fit:pos):v("fine")}" opacity="${cur?1:on?.7:1}"/>`;}}
+     g+=T(x0,34,"가까운 글만 보는 층: 바로 앞 1,024토큰 (그림은 줄여서 8칸)",'font-size="11.5"')+T(x0,78,"전체를 보는 층: 처음부터 모든 토큰",'font-size="11.5"');
+     g+=T(x0+n*cw+4,54,"지금",'font-size="11.5" fill="'+ink+'"')+T(x0+n*cw+4,98,"지금",'font-size="11.5" fill="'+ink+'"');
+     return box(g+T(22,124,"진한 칸이 지금 토큰이 살펴보는 범위",'font-size="11.5"'));},
+   moe(){let g="";const on=new Set([5,19,34,47,66,83,101,118]);
+     for(let i=0;i<128;i++){const c=i%16,r=Math.floor(i/16),x=22+c*13,y=28+r*11;g+=`<rect x="${x}" y="${y}" width="10" height="8" rx="1.5" fill="${on.has(i)?fit:pos}" opacity="${on.has(i)?1:.22}"/>`;}
+     g+=`<rect x="240" y="56" width="22" height="22" rx="3" fill="${ink}"/>`+T(268,71,"공용 전문가 1개 (늘 씀)",'font-size="12" fill="'+ink+'"');
+     g+=T(240,36,"라우터가 토큰마다 8개를 고름",'font-size="12" fill="'+fit+'"')+T(240,102,"252억 개 중 약 38억 개만 계산",'font-size="12"');
+     return box(g+T(22,20,"한 층의 전문가 128개",'font-size="12" fill="'+ink+'"')+T(22,124,"빨간 칸이 이번 토큰에 뽑힌 전문가 (예시)",'font-size="11.5"'));},
    prob(){const c=[["이길까",0.62],["넘을까",0.21],["따라갈까",0.09],["그 밖의 후보",0.08]];let g="";
      c.forEach(([t,p],i)=>{const y=30+i*20;g+=T(150,y+12,t,'text-anchor="end" fill="'+ink+'"')+`<rect x="160" y="${y}" width="${(p*300).toFixed(0)}" height="15" rx="3" fill="${i===0?fit:pos}" opacity="${i===0?1:.55}"/>`+T(166+p*300,y+12,Math.round(p*100)+"%",'class="num"');});
-     return box(g+T(22,20,"\"신경망은 언제 직선을\" 다음에 올 토큰")+T(22,124,"예시 숫자다. 실제 확률은 모델이 계산한다.",'font-size="11.5"'));},
+     return box(g+T(22,20,"\"신경망은 언제 직선을\" 다음에 올 토큰 (262,144개 중)")+T(22,124,"예시 숫자임. 실제 확률은 모델이 계산함.",'font-size="11.5"'));},
    loop(){return box(defs+pill(24,50,150,"지금까지의 문장","#fff")+arrow(178,66,212,66)+pill(216,50,90,"모델",ink,"#fff")+arrow(310,66,344,66)+pill(348,50,148,"다음 토큰 하나",fit,"#fff")+
-     `<path d="M422 86 C422 118 100 118 100 88" fill="none" stroke="${soft}" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>`+T(260,126,"문장 끝에 붙이고 다시",'text-anchor="middle" font-size="12"')+T(24,30,"답이 끝날 때까지 되풀이한다"));},
-   kb(){return box(defs+pill(24,26,120,"질문","#fff")+pill(24,76,120,"고른 자료",v("wash"),pos)+arrow(148,42,206,60)+arrow(148,92,206,74)+pill(210,50,90,"모델",ink,"#fff")+arrow(304,66,346,66)+pill(350,50,146,"자료에 근거한 답","#fff")+T(350,108,"자료에 없는 숫자는",'font-size="12"')+T(350,124,"지어내지 말라고 시킨다",'font-size="12"'));}
+     `<path d="M422 86 C422 118 100 118 100 88" fill="none" stroke="${soft}" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>`+T(260,126,"문장 끝에 붙이고 다시 (최대 512토큰)",'text-anchor="middle" font-size="12"')+T(24,30,"끝 토큰이 나올 때까지 되풀이함"));},
+   think(){return box(defs+`<rect x="22" y="44" width="150" height="34" rx="6" fill="#fff" stroke="${ink}" stroke-opacity=".25"/><text x="97" y="66" text-anchor="middle" font-size="11.5" fill="${soft}" class="num" text-decoration="line-through">&lt;|channel&gt;thought…</text>`+
+     pill(176,44,70,"답","#fff")+arrow(252,61,300,61)+pill(304,44,104,"중간 서버",wash,pos,34)+arrow(412,61,446,61)+pill(450,44,52,"답",fit,"#fff",34)+
+     T(22,30,"모델이 낸 글")+T(450,30,"화면")+T(22,106,"생각 모드를 꺼도 26B는 빈 생각 칸을 먼저 내보냄",'font-size="11.5"')+T(22,122,"중간 서버가 이 칸을 지우고 답만 넘김",'font-size="11.5"'));},
+   kb(){return box(defs+pill(24,26,120,"질문","#fff")+pill(24,76,120,"고른 자료",wash,pos)+arrow(148,42,206,60)+arrow(148,92,206,74)+pill(210,50,90,"모델",ink,"#fff")+arrow(304,66,346,66)+pill(350,50,146,"자료에 근거한 답","#fff")+T(350,108,"자료에 없는 숫자는",'font-size="12"')+T(350,124,"지어내지 말라고 시킴",'font-size="12"'));}
   };
-  document.querySelectorAll(".ill").forEach(el=>{const f=I[el.dataset.ill];if(f)el.innerHTML=f();});}
+  document.querySelectorAll("[data-ill]").forEach(el=>{const f=I[el.dataset.ill];if(f)el.innerHTML=f();});}
 
 /* ── 처음 그리기 ── */
-drawModels();drawHow();
-$("chips").innerHTML=CHIPS.map(c=>`<button type="button" disabled>${esc(c)}</button>`).join("");
+drawHow();
+$("chips").innerHTML=CHIPS.map(c=>`<button type="button">${esc(c)}</button>`).join("");
 document.querySelectorAll("#chips button").forEach(b=>b.addEventListener("click",()=>ask(b.textContent)));
-$("load").addEventListener("click",loadModel);$("unload").addEventListener("click",unloadModel);
 $("send").addEventListener("click",()=>ask($("q").value));$("reset").addEventListener("click",resetChat);
-$("stop").addEventListener("click",()=>{if(S.onStop)S.onStop();try{S.engine&&S.engine.interruptGenerate();}catch(_){ }});
+$("stop").addEventListener("click",()=>{if(S.ctrl)S.ctrl.abort();});
 $("q").addEventListener("input",grow);
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();ask($("q").value);}});
 if(RM||!("IntersectionObserver" in window))document.querySelectorAll(".rv").forEach(e=>e.classList.add("in"));
 else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{rootMargin:"0px 0px -6% 0px"});document.querySelectorAll(".rv").forEach(e=>io.observe(e));}
-checkDevice();
-window.__chat={S,pick,buildMessages,clean,modelId,userText};
+checkServer();
+window.__chat={S,pick,buildMessages,KB};
 </script>
 </body>
 </html>
