@@ -195,9 +195,34 @@ footer,.foot{background:#E9EFF1!important;border-top:1px solid #D3DEE1!important
 .why li{margin:0 0 6px}
 @media (max-width:1100px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.hgrid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:980px){.steps,.hgrid.three,.why,.spec{grid-template-columns:1fr}}
+
+/* ── 스크롤 움직임 ── */
+.sprog{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;pointer-events:none}
+.sprog i{display:block;height:100%;background:var(--fit);transform-origin:left center;transform:scaleX(0)}
+@media (prefers-reduced-motion:no-preference){
+  [data-ill] svg *{transform-box:fill-box}
+  [data-ill] .a-pop{opacity:0;transform:translateY(8px) scale(.9);transform-origin:center}
+  [data-ill] .a-fade{opacity:0}
+  [data-ill] .a-gx{transform:scaleX(0);transform-origin:left center}
+  [data-ill] .a-gy{transform:scaleY(0);transform-origin:center bottom}
+  [data-ill] .a-draw{stroke-dasharray:1;stroke-dashoffset:1}
+  [data-ill] .a-lit{opacity:.22}
+  [data-ill].play .a-pop{animation:aPop .55s var(--out) calc(var(--d,0)*1s) forwards}
+  [data-ill].play .a-fade{animation:aFade .45s ease calc(var(--d,0)*1s) forwards}
+  [data-ill].play .a-gx,[data-ill].play .a-gy{animation:aGrow .7s var(--out) calc(var(--d,0)*1s) forwards}
+  [data-ill].play .a-draw{animation:aDraw .7s ease calc(var(--d,0)*1s) forwards}
+  [data-ill].play .a-lit{animation:aLit .65s var(--out) calc(var(--d,0)*1s) forwards}
+  .ph.rv{transform:translateX(-18px)}.ph.rv.in{transform:none}
+}
+@keyframes aPop{to{opacity:var(--o,1);transform:none}}
+@keyframes aFade{to{opacity:1}}
+@keyframes aGrow{to{transform:none}}
+@keyframes aDraw{to{stroke-dashoffset:0}}
+@keyframes aLit{0%{opacity:.22;transform:scale(1)}55%{opacity:1;transform:scale(1.7)}100%{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div class="sprog" aria-hidden="true"><i id="sprog"></i></div>
 <header class="bar">
  <div class="barin">
   <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H15l-5 4v-4H7a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" fill="none" stroke="#0E7C93" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11.5" cy="15.5" r="1.5" fill="#14202A"/><circle cx="16" cy="15.5" r="1.5" fill="#14202A"/><circle cx="20.5" cy="15.5" r="1.5" fill="#D62828"/></svg>AI 대화</a>
@@ -209,28 +234,23 @@ footer,.foot{background:#E9EFF1!important;border-top:1px solid #D3DEE1!important
 <section class="top" id="top">
  <div class="wrap topgrid">
   <div class="rise">
-   <p class="kick">오픈소스 LLM에게 직접 물어보는 페이지</p>
+   <p class="kick">오픈소스 LLM에게 물어보기</p>
    <h1>LLM은 이 결과를<br>설명할 수 있을까</h1>
-   <p class="lede">회귀분석과 인공신경망 페이지에서 나온 결과를 AI에게 직접 물어볼 수 있게 만들었음. 답하는 모델은 구글이 공개한 Gemma 4 26B A4B이고, Cloudflare 데이터센터의 GPU에서 돎. 설치할 것도 내려받을 것도 없어서 휴대폰으로 열어도 바로 됨. 결과를 물으면 사이트 자료를 함께 보내서, 모델이 숫자를 지어내지 않게 해 둠.</p>
-   <ul class="facts">
-    <li><b>모델</b><span>Gemma 4 26B A4B (Google, Apache 2.0, 2026년 4월 공개)</span></li>
-    <li><b>돌리는 곳</b><span>Cloudflare Workers AI (데이터센터 GPU)</span></li>
-    <li><b>거치는 곳</b><span>중간 서버 하나 (Cloudflare Worker). 페이지에 API 키가 없음</span></li>
-   </ul>
+   <p class="lede">회귀분석과 인공신경망 결과를 AI에게 직접 물어보는 페이지임. 구글의 Gemma 4가 Cloudflare 서버에서 답함.</p>
   </div>
   <div class="mpanel" aria-labelledby="mp-h">
    <h2 id="mp-h">연결</h2>
-   <p class="dev wait" id="dev"><i class="dot" aria-hidden="true"></i><span id="devt">서버에 연결되는지 확인하는 중</span></p>
+   <p class="dev wait" id="dev"><i class="dot" aria-hidden="true"></i><span id="devt">서버 확인 중</span></p>
    <dl class="spec">
-    <div><dt>전체 값</dt><dd class="num">252억 개</dd></div>
-    <div><dt>토큰마다 쓰는 값</dt><dd class="num">38억 개</dd></div>
-    <div><dt>층</dt><dd class="num">30개</dd></div>
-    <div><dt>전문가</dt><dd class="num">128개 <small>중 9개 씀</small></dd></div>
-    <div><dt>토큰 사전</dt><dd class="num">262,144개</dd></div>
-    <div><dt>한 번에 읽는 길이</dt><dd class="num">262,144 <small>토큰</small></dd></div>
+    <div><dt>전체 값</dt><dd class="num"><span data-count="252">252</span>억 개</dd></div>
+    <div><dt>토큰마다 쓰는 값</dt><dd class="num"><span data-count="38">38</span>억 개</dd></div>
+    <div><dt>층</dt><dd class="num"><span data-count="30">30</span>개</dd></div>
+    <div><dt>전문가</dt><dd class="num"><span data-count="128">128</span>개 <small>중 9개</small></dd></div>
+    <div><dt>토큰 사전</dt><dd class="num"><span data-count="262144">262,144</span>개</dd></div>
+    <div><dt>한 번에 읽는 길이</dt><dd class="num"><span data-count="262144">262,144</span> <small>토큰</small></dd></div>
    </dl>
    <div class="miniflow" data-ill="mini" aria-hidden="true"></div>
-   <p class="mnote">무료 한도는 하루 10,000 Neurons이고 매일 오전 9시에 다시 채워짐. 사이트 자료를 매번 같이 보내서 질문 하나에 평균 25 Neurons쯤 듦(시험 질문 50개 기준). 하루 400번 정도는 물어볼 수 있음. 한도를 넘기면 다음 날 9시까지 답이 안 나올 뿐, 돈이 나가지는 않음.</p>
+   <p class="mnote">무료 · 하루 약 400번 · 매일 오전 9시에 초기화</p>
   </div>
  </div>
 </section>
@@ -238,12 +258,12 @@ footer,.foot{background:#E9EFF1!important;border-top:1px solid #D3DEE1!important
 <div class="chatwrap">
  <div class="chatgrid" id="chatgrid">
   <div class="card chat">
-   <div class="chathead"><b>Gemma 4와 대화</b><span>사이트 결과든 공부 질문이든 편하게 물어보면 됨</span><button class="btn" id="wideBtn" type="button" aria-pressed="false">넓게 보기</button></div>
-   <div class="msgs" id="msgs" aria-live="polite"><div class="empty" id="empty"><b>무엇이든 물어보세요</b>사이트 결과는 물론이고 회귀분석, 신경망, LLM 같은 공부 질문이나 가벼운 인사도 받아 줌. 아래 예시를 눌러 시작해도 됨.</div></div>
+   <div class="chathead"><b>Gemma 4와 대화</b><span>사이트 결과든 공부 질문이든</span><button class="btn" id="wideBtn" type="button" aria-pressed="false">넓게 보기</button></div>
+   <div class="msgs" id="msgs" aria-live="polite"><div class="empty" id="empty"><b>무엇이든 물어보세요</b>아래 예시를 눌러도 됨.</div></div>
    <div class="chips" id="chips"></div>
    <div class="inrow">
     <label class="sr" for="q">질문</label>
-    <textarea id="q" rows="1" placeholder="질문을 적고 Enter를 누르세요 (줄바꿈은 Shift+Enter)"></textarea>
+    <textarea id="q" rows="1" placeholder="질문을 적고 Enter (줄바꿈은 Shift+Enter)"></textarea>
     <button class="btn main" id="send" type="button">보내기</button>
     <button class="btn" id="stop" type="button" hidden>멈춤</button>
    </div>
@@ -260,78 +280,72 @@ footer,.foot{background:#E9EFF1!important;border-top:1px solid #D3DEE1!important
      <dt>쓴 한도</dt><dd class="num" id="s-neu">—</dd>
     </dl>
    </div>
-   <label class="sw"><input type="checkbox" id="useKb" checked><span>사이트 자료를 참고해서 답하기<small>사이트 결과를 정리한 자료 13묶음을 질문과 함께 보냄. 끄면 모델이 원래 아는 것만으로 답함.</small></span></label>
-   <label class="sw"><input type="checkbox" id="useHist" checked><span>앞 대화 이어서 묻기<small>최근 질문과 답 3번까지 같이 보냄. "그럼 소나무는?"처럼 앞 말을 받아 물을 수 있음.</small></span></label>
+   <label class="sw"><input type="checkbox" id="useKb" checked><span>사이트 자료 참고<small>자료 13묶음을 같이 보냄</small></span></label>
+   <label class="sw"><input type="checkbox" id="useHist" checked><span>앞 대화 이어 묻기<small>최근 3번까지 기억함</small></span></label>
    <button class="btn" id="reset" type="button">대화 지우기</button>
-   <p class="caution">큰 모델도 가끔 틀림. 숫자가 중요하면 회귀분석, 인공신경망 페이지에서 한 번 더 확인하는 게 안전함. 질문은 Cloudflare 서버를 거치니 개인 정보는 적지 말 것.</p>
+   <p class="caution">가끔 틀림. 중요한 숫자는 원래 페이지에서 확인할 것.</p>
   </aside>
  </div>
 </div>
 
 <main class="wrap">
  <section class="how" id="how">
-  <div class="vhead"><h2>어떻게 답을 만드나</h2><p>질문 하나가 이 페이지를 떠났다가 답이 되어 돌아오기까지를 순서대로 정리했음. 모델 안쪽 계산은 인공신경망 페이지의 신경망과 원리가 같음. 가중치를 곱해 더하고 활성화 함수를 거친다는 점에서 그럼. 다른 건 크기와 내놓는 것임. 학습으로 정한 값이 약 20억 배 많고, 숫자 하나 대신 다음에 올 글 조각을 하나씩 내놓음.</p></div>
+  <div class="vhead rv"><h2>어떻게 답을 만드나</h2><p>원리는 인공신경망 페이지의 신경망과 같음. 크기가 약 20억 배 크고, 숫자 대신 다음 글 조각을 내놓음.</p></div>
 
   <div class="part">
-   <h3 class="ph">1. 질문이 오가는 길</h3>
-   <p class="pl">무거운 계산은 이 컴퓨터가 아니라 Cloudflare 데이터센터의 GPU가 맡음. 이 페이지가 하는 일은 질문을 보내고, 돌아온 답을 화면에 그리는 것뿐임.</p>
+   <h3 class="ph rv">1. 질문이 오가는 길</h3>
    <div class="card flowcard rv" data-ill="flow" aria-hidden="true"></div>
    <ol class="steps">
-    <li class="card rv" style="--i:0"><span class="where">이 브라우저</span><h4>사이트 자료를 붙임</h4><p>사이트 결과를 정리한 자료 13묶음을 모두 질문 앞에 붙이고, 질문과 낱말이 겹치는 묶음을 맨 앞에 놓음. 앞 대화 3번과 규칙 글(시스템 글)도 같이 묶음. 실제로 보낸 글은 답 아래 "보낸 글 보기"에서 볼 수 있음.</p></li>
-    <li class="card rv" style="--i:1"><span class="where">중간 서버</span><h4>확인하고 넘김</h4><p>API 키를 페이지에 넣으면 누구나 소스 보기로 가져갈 수 있어서 중간 서버를 둠. 이 사이트에서 온 요청인지, 9,000자를 넘지 않는지, 1분에 12번을 넘지 않는지 확인한 뒤 모델에 넘김. 코드는 저장소의 worker.js임.</p></li>
-    <li class="card rv" style="--i:2"><span class="where">Cloudflare GPU</span><h4>모델이 계산함</h4><p>Gemma 4가 이미 GPU에 올라가 있어서 내려받기나 준비 없이 바로 계산이 시작됨. 모델 안에서 일어나는 일은 아래 2번에 적었음. Cloudflare 안내에는 이 모델의 질문과 답을 저장하지 않는다고(zero data retention) 되어 있음.</p></li>
-    <li class="card rv" style="--i:3"><span class="where">중간 서버</span><h4>한 조각씩 흘려보냄</h4><p>토큰이 하나 나올 때마다 바로 돌려보냄(스트리밍). 그래서 답이 다 만들어지기 전부터 글이 보임. 이때 모델이 앞에 붙여 내는 빈 생각 칸을 지우고 보냄.</p></li>
-    <li class="card rv" style="--i:4"><span class="where">이 브라우저</span><h4>화면에 그림</h4><p>받은 조각을 이어 붙여 말풍선에 씀. 끝나면 걸린 시간, 보낸 글과 받은 답의 토큰 수, 쓴 한도를 오른쪽 칸에 적음. 한도는 입력 100만 토큰에 9,091, 출력 100만 토큰에 27,273 Neurons로 계산함.</p></li>
+    <li class="card rv" style="--i:0"><span class="where">이 브라우저</span><h4>자료를 붙임</h4><p>사이트 자료 13묶음과 앞 대화를 질문에 붙임.</p></li>
+    <li class="card rv" style="--i:1"><span class="where">중간 서버</span><h4>확인하고 넘김</h4><p>API 키를 숨기고, 이 사이트의 요청만 넘김.</p></li>
+    <li class="card rv" style="--i:2"><span class="where">Cloudflare GPU</span><h4>모델이 계산함</h4><p>이미 올라가 있는 Gemma 4가 바로 계산함.</p></li>
+    <li class="card rv" style="--i:3"><span class="where">중간 서버</span><h4>조각씩 보냄</h4><p>토큰이 나오는 대로 바로 돌려보냄.</p></li>
+    <li class="card rv" style="--i:4"><span class="where">이 브라우저</span><h4>화면에 그림</h4><p>받은 조각을 이어 붙여 말풍선에 씀.</p></li>
    </ol>
   </div>
 
   <div class="part">
-   <h3 class="ph">2. 모델 안에서 일어나는 일</h3>
-   <p class="pl">Gemma 4 26B A4B는 디코더만 있는 트랜스포머임. 글을 숫자로 바꾸고, 30개 층을 지나며 계산한 뒤, 다음 토큰 하나를 고름. 이것을 답이 끝날 때까지 되풀이함.</p>
+   <h3 class="ph rv">2. 모델 안에서 일어나는 일</h3>
+   <p class="pl rv">글 → 숫자 → 층 30개 → 다음 토큰 하나. 답이 끝날 때까지 반복함.</p>
    <div class="hgrid three">
-    <div class="card hcard rv" style="--i:0"><div class="ill" data-ill="tok" aria-hidden="true"></div><h3><span class="n1">1</span>글을 토큰으로 자름</h3><p>모델은 글자를 바로 읽지 못함. 문장을 토큰이라는 조각으로 자르고 조각마다 번호를 붙임. Gemma 4의 토큰 사전에는 262,144개가 들어 있음. 140개 넘는 언어로 학습해서 한국어도 따로 손보지 않고 읽음.</p></div>
-    <div class="card hcard rv" style="--i:1"><div class="ill" data-ill="emb" aria-hidden="true"></div><h3><span class="n1">2</span>번호를 벡터로 바꿈</h3><p>번호 자체에는 뜻이 없음. 번호마다 학습으로 정해 둔 숫자 묶음(벡터)을 꺼내 씀. 이것을 임베딩이라고 함. 뜻이 비슷한 토큰은 비슷한 벡터를 가짐. 인공신경망 페이지에서 입력을 표준화해서 넣은 것처럼, 신경망이 계산할 수 있는 모양으로 바꾸는 단계임.</p></div>
-    <div class="card hcard rv" style="--i:2"><div class="ill" data-ill="layers" aria-hidden="true"></div><h3><span class="n1">3</span>층 30개를 차례로 지남</h3><p>층마다 어텐션(앞 글 살피기)과 전문가 신경망, 두 부분으로 되어 있음. 인공신경망 페이지의 은닉층이 30번 쌓인 셈임. 가까운 글만 보는 층 5개 뒤에 글 전체를 보는 층 1개가 오고, 이것을 다섯 번 되풀이함. 그래서 마지막 층은 늘 전체를 봄.</p></div>
-    <div class="card hcard rv" style="--i:3"><div class="ill" data-ill="attn" aria-hidden="true"></div><h3><span class="n1">4</span>어텐션으로 앞 글을 살핌</h3><p>토큰마다 앞의 어떤 토큰이 중요한지 점수를 매기고, 점수만큼 그 토큰의 정보를 가져옴. "그럼 소나무는?"의 "그럼"이 앞에서 물은 신경망과 선형회귀 비교를 가리킨다는 걸 이 단계에서 알아냄. 25개 층은 바로 앞 1,024토큰만, 5개 층은 글 전체를 봄. 모든 층이 전체를 보면 글이 길어질수록 계산이 크게 늘어나서, 이렇게 나눠 계산량을 줄인 설계임.</p></div>
-    <div class="card hcard rv" style="--i:4"><div class="ill" data-ill="moe" aria-hidden="true"></div><h3><span class="n1">5</span>전문가 128개 중 9개만 씀</h3><p>층마다 작은 신경망(전문가)이 128개 있음. 라우터가 토큰마다 8개를 고르고, 늘 쓰는 공용 전문가 1개를 더함. 그래서 전체 값 약 252억 개 가운데 토큰 하나에 약 38억 개만 계산함. 이름의 "26B A4B"가 전체 약 260억 개, 실제로 쓰는(Active) 값 약 40억 개라는 뜻임. 인공신경망 페이지의 신경망은 뉴런 4개를 매번 다 씀.</p></div>
-    <div class="card hcard rv" style="--i:5"><div class="ill" data-ill="prob" aria-hidden="true"></div><h3><span class="n1">6</span>다음 토큰의 확률을 계산함</h3><p>마지막 층의 결과로 사전에 있는 262,144개 토큰 모두에 점수를 매기고, Softmax 함수로 확률로 바꿈. 숫자 하나를 내던 회귀용 신경망과 달리 출력이 후보마다의 확률임. 고를 때의 무작위성(temperature)은 0.3으로 낮춤. 구글 권장값은 1.0이지만, 여기서는 사이트 숫자를 정확히 옮기는 게 중요해서 확률 높은 후보 쪽으로 더 몰리게 했음.</p></div>
-    <div class="card hcard rv" style="--i:0"><div class="ill" data-ill="loop" aria-hidden="true"></div><h3><span class="n1">7</span>하나를 골라 붙이고, 다시 계산함</h3><p>고른 토큰을 문장 끝에 붙이고, 늘어난 문장으로 그다음 토큰을 고름. 끝을 뜻하는 토큰이 나오거나 512토큰에 이르면 멈춤. 앞에서 계산한 값은 저장해 두고 다시 쓰기 때문에, 토큰 하나를 붙일 때마다 처음부터 다시 계산하지는 않음.</p></div>
-    <div class="card hcard rv" style="--i:1"><div class="ill" data-ill="think" aria-hidden="true"></div><h3><span class="n1">8</span>생각 모드는 껐음</h3><p>Gemma 4에는 답하기 전에 생각 과정을 길게 쓰는 모드가 있음. 시스템 글 맨 앞에 &lt;|think|&gt; 토큰을 넣어야 켜지는데, 넣지 않았음. 켜면 어려운 문제는 더 잘 풀지만 답이 늦고 한도를 몇 배로 씀. 다만 26B 모델은 꺼도 빈 생각 칸을 먼저 내보내서, 중간 서버가 지우고 넘김.</p></div>
-    <div class="card hcard rv" style="--i:2"><div class="ill" data-ill="kb" aria-hidden="true"></div><h3><span class="n1">9</span>사이트 자료를 같이 넣음</h3><p>Gemma 4는 2025년 1월까지의 자료로 학습해서 이 사이트의 결과를 모름. 물어보면 그럴듯한 숫자를 지어낼 수 있음. 그래서 사이트 결과를 정리한 자료를 질문 앞에 붙이고, 자료에 있는 숫자만 쓰라고 시킴. 처음에는 낱말이 겹치는 묶음 3개만 골라 붙였는데(검색해서 붙이는 RAG 방식), 질문 40개로 시험해 보니 틀린 답 9개 중 7개가 정답이 든 묶음을 못 고른 탓이었음. 자료가 다 합쳐도 짧아서 지금은 13묶음을 모두 보냄.</p></div>
+    <div class="card hcard rv" style="--i:0"><div class="ill" data-ill="tok" aria-hidden="true"></div><h3><span class="n1">1</span>토큰으로 자름</h3><p>문장을 조각 내 번호를 붙임. 사전에 26만 개가 있음.</p></div>
+    <div class="card hcard rv" style="--i:1"><div class="ill" data-ill="emb" aria-hidden="true"></div><h3><span class="n1">2</span>벡터로 바꿈</h3><p>번호마다 학습해 둔 숫자 묶음을 꺼냄. 뜻이 비슷하면 숫자도 비슷함.</p></div>
+    <div class="card hcard rv" style="--i:2"><div class="ill" data-ill="layers" aria-hidden="true"></div><h3><span class="n1">3</span>층 30개를 지남</h3><p>층마다 어텐션과 전문가 신경망이 있음. 은닉층이 30번 쌓인 셈.</p></div>
+    <div class="card hcard rv" style="--i:0"><div class="ill" data-ill="attn" aria-hidden="true"></div><h3><span class="n1">4</span>앞 글을 살핌</h3><p>중요한 토큰에 점수를 줌. "그럼"이 무엇을 가리키는지 여기서 알아냄.</p></div>
+    <div class="card hcard rv" style="--i:1"><div class="ill" data-ill="moe" aria-hidden="true"></div><h3><span class="n1">5</span>전문가 9개만 씀</h3><p>128개 중 9개만 골라서, 252억 개 중 38억 개만 계산함.</p></div>
+    <div class="card hcard rv" style="--i:2"><div class="ill" data-ill="prob" aria-hidden="true"></div><h3><span class="n1">6</span>확률을 매김</h3><p>후보 26만 개에 Softmax로 확률을 매기고 하나를 고름.</p></div>
+    <div class="card hcard rv" style="--i:0"><div class="ill" data-ill="loop" aria-hidden="true"></div><h3><span class="n1">7</span>붙이고 다시</h3><p>고른 토큰을 붙이고 다음을 고름. 최대 512토큰.</p></div>
+    <div class="card hcard rv" style="--i:1"><div class="ill" data-ill="think" aria-hidden="true"></div><h3><span class="n1">8</span>생각 모드는 끔</h3><p>답이 빨라지고 한도를 덜 씀. 빈 생각 칸은 서버가 지움.</p></div>
+    <div class="card hcard rv" style="--i:2"><div class="ill" data-ill="kb" aria-hidden="true"></div><h3><span class="n1">9</span>사이트 자료를 붙임</h3><p>모델은 이 사이트를 모름. 자료를 같이 보내서 숫자를 지어내지 않게 함.</p></div>
    </div>
   </div>
 
   <div class="part">
-   <h3 class="ph">3. 인공신경망 페이지, 처음 시도한 방법과 비교</h3>
-   <p class="pl">처음엔 과제 설명대로 모델을 노트북에 직접 설치해서 돌려 봤음(Qwen3.5 0.8B, 브라우저 안에서 실행). 대화는 되는데 질문 5개 중 3개를 틀려서 지금 방식으로 갈아탔음. 질문별 답은 노션에 정리해 둠.</p>
+   <h3 class="ph rv">3. 처음 시도와 비교</h3>
+   <p class="pl rv">처음엔 노트북에 0.8B 모델을 직접 설치했는데, 5개 중 3개를 틀려서 바꿨음.</p>
    <div class="card rv" style="padding:20px 22px">
     <div class="scroll"><table class="cmp">
-     <thead><tr><th></th><th>인공신경망 페이지의 신경망</th><th>처음 시도: Qwen3.5 0.8B</th><th>지금: Gemma 4 26B A4B</th></tr></thead>
+     <thead><tr><th></th><th>인공신경망 페이지</th><th>처음: Qwen3.5 0.8B</th><th>지금: Gemma 4 26B A4B</th></tr></thead>
      <tbody>
-      <tr><td>학습으로 정하는 값</td><td>13~21개</td><td>약 8억 개</td><td class="now">약 252억 개 (토큰마다 38억 개만 씀)</td></tr>
-      <tr><td>층</td><td>은닉층 1개 (뉴런 4개)</td><td>여러 층</td><td class="now">30개 (층마다 전문가 128개)</td></tr>
-      <tr><td>입력</td><td>숫자 1~3개</td><td>토큰 최대 4,096개</td><td class="now">토큰 최대 262,144개</td></tr>
-      <tr><td>출력</td><td>숫자 하나 (예측값)</td><td colspan="2" class="now">다음 토큰 후보마다의 확률</td></tr>
-      <tr><td>학습</td><td>브라우저에서 3,000번 직접 함</td><td colspan="2" class="now">만든 회사가 미리 끝냄. 여기서는 계산만 함</td></tr>
-      <tr><td>계산하는 곳</td><td>이 컴퓨터의 CPU</td><td>이 컴퓨터의 그래픽 카드</td><td class="now">Cloudflare 데이터센터의 GPU</td></tr>
-      <tr><td>처음 준비</td><td>없음</td><td>모델 파일 405MB 내려받기</td><td class="now">없음</td></tr>
-      <tr><td>답하는 속도</td><td>—</td><td>초당 5.5~6.6토큰 (노트북 내장 그래픽)</td><td class="now" id="cmp-speed">초당 약 50~80토큰, 첫 글자까지 0.4~0.6초</td></tr>
-      <tr><td>질문 5개 시험</td><td>—</td><td>2개 정확</td><td class="now" id="cmp-score"><b>5개 모두 정확</b> (숫자, 승패, 이유, 계산 단계 모두 맞음)</td></tr>
-      <tr><td>질문 50개 시험</td><td>—</td><td>—</td><td class="now">처음 31/40 → 고친 뒤 48/50 (직접 읽고 판정, chat-test.json)</td></tr>
+      <tr><td>학습으로 정한 값</td><td>13~21개</td><td>약 8억 개</td><td class="now">약 252억 개</td></tr>
+      <tr><td>계산하는 곳</td><td>내 CPU</td><td>내 그래픽 카드</td><td class="now">Cloudflare GPU</td></tr>
+      <tr><td>준비</td><td>없음</td><td>405MB 내려받기</td><td class="now">없음</td></tr>
+      <tr><td>속도</td><td>—</td><td>초당 약 6토큰</td><td class="now">초당 약 50~80토큰</td></tr>
+      <tr><td>정확도</td><td>—</td><td>5개 중 2개</td><td class="now"><b>50개 중 48개</b></td></tr>
      </tbody>
     </table></div>
    </div>
    <div class="why">
-    <div class="card rv" style="--i:0"><h3>온라인으로 바꿔서 나아진 점</h3><ul><li>그래픽 카드가 없는 컴퓨터나 휴대폰에서도 바로 됨.</li><li>모델 파일을 내려받지 않아도 됨.</li><li>모델이 커져서(전체 값은 약 30배, 토큰마다 쓰는 값은 약 5배) 숫자를 빼먹거나 엉뚱하게 답하는 일이 줄었음.</li><li>앞 대화를 이어서 물을 수 있게 됐음. 0.8B는 앞 대화를 넣으면 헷갈려서 질문마다 따로 답하게 했었음.</li></ul></div>
-    <div class="card rv" style="--i:1"><h3>대신 생긴 한계</h3><ul><li>인터넷이 끊기면 쓸 수 없음.</li><li>질문이 Cloudflare 서버를 거침. 처음 방식은 질문이 브라우저 밖으로 나가지 않았음.</li><li>하루 무료 한도(약 400번)를 다 쓰면 다음 날 오전 9시까지 멈춤.</li><li>중간 서버의 주소 확인은 브라우저 요청만 막음. 다른 프로그램이 주소를 꾸며 보내면 막지 못하고, 그때도 한도만 줄어들 뿐 요금은 나가지 않음.</li></ul></div>
+    <div class="card rv" style="--i:0"><h3>좋아진 점</h3><ul><li>휴대폰에서도 바로 됨</li><li>내려받을 것이 없음</li><li>앞 대화를 이어서 물을 수 있음</li></ul></div>
+    <div class="card rv" style="--i:1"><h3>대신 생긴 한계</h3><ul><li>인터넷이 있어야 함</li><li>질문이 Cloudflare를 거침</li><li>하루 약 400번까지</li></ul></div>
    </div>
   </div>
  </section>
 </main>
 <footer>
  <div class="wrap fgrid">
-  <div><p><b>AI 대화</b></p><p><a href="https://hwangjunkr.github.io/regression/">회귀분석 보기</a><br><a href="https://hwangjunkr.github.io/regression/neural-network.html">인공신경망 보기</a><br><a href="https://github.com/hwangjunkr/regression/blob/main/worker.js">중간 서버 코드 (worker.js)</a></p></div>
-  <div><p><b>쓴 것</b></p><p>언어 모델: Gemma 4 26B A4B (Google, Apache 2.0). 모델 구조 수치는 <a href="https://ai.google.dev/gemma/docs/core/model_card_4">Gemma 4 모델 카드</a>와 <a href="https://sebastianraschka.com/llm-architecture-gallery/models/gemma-4-26b-a4b/">Raschka의 구조 정리</a>를 따름. 실행: <a href="https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/">Cloudflare Workers AI</a>. 무료 한도와 Neurons 계산은 <a href="https://developers.cloudflare.com/workers-ai/platform/pricing/">Workers AI 요금 안내</a>를 따름.</p></div>
+  <div><p><b>AI 대화</b></p><p><a href="https://hwangjunkr.github.io/regression/">회귀분석 보기</a><br><a href="https://hwangjunkr.github.io/regression/neural-network.html">인공신경망 보기</a><br><a href="https://github.com/hwangjunkr/regression/blob/main/worker.js">중간 서버 코드</a></p></div>
+  <div><p><b>참고</b></p><p><a href="https://ai.google.dev/gemma/docs/core/model_card_4">Gemma 4 모델 카드</a> · <a href="https://sebastianraschka.com/llm-architecture-gallery/models/gemma-4-26b-a4b/">Raschka 구조 정리</a> · <a href="https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/">Cloudflare Workers AI</a> · <a href="https://developers.cloudflare.com/workers-ai/platform/pricing/">요금 안내</a></p></div>
  </div>
 </footer>
 <script>
@@ -391,8 +405,8 @@ function setDev(cls,text){const d=$("dev");d.className="dev "+cls;$("devt").text
 async function checkServer(){
   try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000);
     const r=await fetch(API,{signal:c.signal,cache:"no-store"});clearTimeout(tm);const j=await r.json();
-    if(!j.ok)throw 0;S.online=true;setDev("ok",`연결됨. ${MODEL_NAME}가 답할 준비가 되어 있음.`);
-  }catch(e){S.online=false;setDev("bad","중간 서버에 연결하지 못했음. 인터넷 연결을 확인하고 새로고침해 주세요.");}}
+    if(!j.ok)throw 0;S.online=true;setDev("ok","연결됨");
+  }catch(e){S.online=false;setDev("bad","연결 안 됨. 새로고침해 주세요.");}}
 
 /* ── 대화 ── */
 function addMsg(role,html){const e=$("empty");if(e)e.remove();const w=document.createElement("div");w.className="msg "+role;
@@ -452,56 +466,75 @@ function grow(){const t=$("q");t.style.height="auto";t.style.height=Math.min(220
 function resetChat(){if(S.busy)return;S.history=[];
   $("msgs").innerHTML='<div class="empty" id="empty"><b>대화를 지웠음</b>새로 물어보세요.</div>';["s-ttft","s-time","s-in","s-tok","s-neu"].forEach(i=>$(i).textContent="—");}
 
-/* ── 설명 그림 ── */
+/* ── 설명 그림 (화면에 들어올 때마다 움직임) ── */
 function drawHow(){const v=n=>`var(--${n})`,ink=v("ink"),soft=v("soft"),pos=v("pos"),fit=v("fit"),wash=v("wash");
+  const G=(cls,d,inner)=>`<g class="${cls}" style="--d:${d}">${inner}</g>`;
   const box=(g,h=132,wd=520)=>`<svg viewBox="0 0 ${wd} ${h}" role="img" xmlns="http://www.w3.org/2000/svg"><rect x=".5" y=".5" width="${wd-1}" height="${h-1}" rx="6" fill="${v("paper")}" stroke="${v("fine")}"/>${g}</svg>`;
   const T=(x,y,t,o="")=>`<text x="${x}" y="${y}" font-size="13" ${/fill=/.test(o)?"":`fill="${soft}"`} ${o}>${esc(t)}</text>`;
   const pill=(x,y,w,t,fill,col,h=32)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${ink}" stroke-opacity=".25"/><text x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle" font-size="14" fill="${col||ink}">${esc(t)}</text>`;
-  const arrow=(x1,y1,x2,y2,dash)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${soft}" stroke-width="1.5" ${dash?'stroke-dasharray="5 4"':""} marker-end="url(#ah)"/>`;
+  const arrow=(x1,y1,x2,y2,d=0)=>G("a-fade",d,`<path class="a-draw" style="--d:${d}" pathLength="1" d="M${x1} ${y1}L${x2} ${y2}" stroke="${soft}" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>`);
+  const curve=(dd,col,d=0)=>G("a-fade",d,`<path class="a-draw" style="--d:${d}" pathLength="1" d="${dd}" fill="none" stroke="${col}" stroke-width="1.6" marker-end="url(#ah)"/>`);
+  const dot=(path,col,dur,begin=0)=>RM?"":`<circle r="4.5" fill="${col}"><animateMotion path="${path}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/></circle>`;
   const defs=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${soft}"/></marker></defs>`;
   const node=(x,y,w,h,t1,t2,fill,col)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${ink}" stroke-opacity=".25"/><text x="${x+w/2}" y="${y+h/2-3}" text-anchor="middle" font-size="15" font-weight="600" fill="${col||ink}">${esc(t1)}</text><text x="${x+w/2}" y="${y+h/2+16}" text-anchor="middle" font-size="12" fill="${col?col:soft}" opacity=".85">${esc(t2)}</text>`;
   const I={
-   flow(){const W=1040,H=190,y=50,h=66;return `<svg viewBox="0 0 ${W} ${H}" role="img" xmlns="http://www.w3.org/2000/svg">${defs}`+
-     node(20,y,200,h,"이 브라우저","질문 + 고른 자료","#fff")+node(300,y,210,h,"중간 서버","Cloudflare Worker",wash,pos)+node(590,y,210,h,"Gemma 4 26B A4B","Cloudflare 데이터센터 GPU",ink,"#fff")+
-     arrow(224,y+22,296,y+22)+arrow(514,y+22,586,y+22)+
-     T(260,y-10,"① 보냄",'text-anchor="middle" font-size="12"')+T(550,y-10,"② 키 없이 호출",'text-anchor="middle" font-size="12"')+
-     `<path d="M695 ${y+h+4} C695 ${y+h+50} 120 ${y+h+50} 120 ${y+h+8}" fill="none" stroke="${fit}" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>`+
-     T(408,y+h+56,"③ 답을 토큰 하나씩 바로 돌려보냄 (스트리밍)",'text-anchor="middle" font-size="12.5" fill="'+fit+'"')+
-     `<rect x="850" y="${y}" width="170" height="${h}" rx="8" fill="none" stroke="${soft}" stroke-dasharray="4 4"/>`+T(935,y+28,"API 키",'text-anchor="middle" font-size="13" fill="'+ink+'"')+T(935,y+48,"페이지에 없음",'text-anchor="middle" font-size="12"')+
-     T(20,24,"질문 하나가 오가는 길",'font-size="13" fill="'+ink+'"')+`</svg>`;},
-   mini(){const W=520,H=64;return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${defs}`+pill(4,16,128,"이 브라우저","#fff",ink)+arrow(136,32,184,32)+pill(188,16,140,"중간 서버",wash,pos)+arrow(332,32,380,32)+pill(384,16,132,"Cloudflare GPU",ink,"#fff")+`</svg>`;},
+   flow(){const W=1040,H=190,y=50,h=66,back=`M695 ${y+h+4} C695 ${y+h+50} 120 ${y+h+50} 120 ${y+h+8}`;return `<svg viewBox="0 0 ${W} ${H}" role="img" xmlns="http://www.w3.org/2000/svg">${defs}`+
+     G("a-pop",0,node(20,y,200,h,"이 브라우저","질문 + 자료","#fff"))+G("a-pop",.35,node(300,y,210,h,"중간 서버","Cloudflare Worker",wash,pos))+G("a-pop",.7,node(590,y,210,h,"Gemma 4","Cloudflare GPU",ink,"#fff"))+
+     arrow(224,y+22,296,y+22,.2)+arrow(514,y+22,586,y+22,.55)+
+     G("a-fade",.2,T(260,y-10,"① 보냄",'text-anchor="middle" font-size="12"'))+G("a-fade",.55,T(550,y-10,"② 키 없이 호출",'text-anchor="middle" font-size="12"'))+
+     curve(back,fit,1)+G("a-fade",1.2,T(408,y+h+56,"③ 답을 토큰 하나씩 돌려보냄",'text-anchor="middle" font-size="12.5" fill="'+fit+'"'))+
+     G("a-pop",1.4,`<rect x="850" y="${y}" width="170" height="${h}" rx="8" fill="none" stroke="${soft}" stroke-dasharray="4 4"/>`+T(935,y+28,"API 키",'text-anchor="middle" font-size="13" fill="'+ink+'"')+T(935,y+48,"페이지에 없음",'text-anchor="middle" font-size="12"'))+
+     dot(`M224 ${y+22} L586 ${y+22}`,pos,1.8)+dot(back,fit,2.2,.9)+`</svg>`;},
+   mini(){const W=520,H=64;return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${defs}`+pill(4,16,128,"이 브라우저","#fff",ink)+`<path d="M136 32L184 32" stroke="${soft}" stroke-width="1.5" marker-end="url(#ah)"/>`+pill(188,16,140,"중간 서버",wash,pos)+`<path d="M332 32L380 32" stroke="${soft}" stroke-width="1.5" marker-end="url(#ah)"/>`+pill(384,16,132,"Cloudflare GPU",ink,"#fff")+dot("M134 32 L384 32",fit,2.4)+`</svg>`;},
    tok(){const ws=[["신경망",62],["은",34],["언제",48],["직선",48],["을",34],["이길",48],["까",34]];let x=22,g="";
-     ws.forEach(([t,w],i)=>{g+=pill(x,42,w,t,"#fff")+`<text x="${x+w/2}" y="94" text-anchor="middle" font-size="12" fill="${pos}" class="num">${[12034,890,4471,9318,1203,20877,311][i]}</text>`;x+=w+8;});
-     return box(g+T(22,26,"문장을 조각으로 자르고 사전 번호로 바꿈")+T(22,120,"예시임. 실제 자르는 위치와 번호는 모델이 정함.",'font-size="11.5"'));},
-   emb(){let g=pill(22,46,74,"직선","#fff")+T(59,100,"번호 9318",'text-anchor="middle" font-size="12" class="num" fill="'+pos+'"')+arrow(102,62,150,62);
-     const vals=[.8,-.3,.5,-.9,.2,.6,-.5,.1,.9,-.2];vals.forEach((a,i)=>{const x=158+i*30;g+=`<rect x="${x}" y="46" width="26" height="32" rx="3" fill="${a>0?pos:v("neg")}" opacity="${(.2+Math.abs(a)*.75).toFixed(2)}"/>`;});
-     g+=T(462,67,"…",'font-size="16"');
-     return box(g+T(22,26,"번호마다 미리 학습해 둔 숫자 묶음(벡터)을 꺼냄")+T(158,100,"청록은 양수, 자홍은 음수. 진할수록 큼 (예시)",'font-size="11.5"'));},
-   layers(){let g="";for(let i=0;i<30;i++){const gl=(i%6)===5,x=22+i*16;g+=`<rect x="${x}" y="${gl?34:44}" width="12" height="${gl?56:46}" rx="2" fill="${gl?fit:pos}" opacity="${gl?1:.45}"/>`;}
-     g+=arrow(22,104,498,104)+T(22,122,"입력 쪽",'font-size="11.5"')+T(498,122,"출력 쪽",'text-anchor="end" font-size="11.5"');
+     ws.forEach(([t,w],i)=>{g+=G("a-pop",(i*.12).toFixed(2),pill(x,42,w,t,"#fff"))+G("a-fade",(.9+i*.08).toFixed(2),`<text x="${x+w/2}" y="94" text-anchor="middle" font-size="12" fill="${pos}" class="num">${[12034,890,4471,9318,1203,20877,311][i]}</text>`);x+=w+8;});
+     return box(g+T(22,26,"문장 → 조각 → 번호")+T(22,120,"예시임",'font-size="11.5"'));},
+   emb(){let g=G("a-pop",0,pill(22,46,74,"직선","#fff"))+G("a-fade",.15,T(59,100,"번호 9318",'text-anchor="middle" font-size="12" class="num" fill="'+pos+'"'))+arrow(102,62,150,62,.3);
+     const vals=[.8,-.3,.5,-.9,.2,.6,-.5,.1,.9,-.2];vals.forEach((a,i)=>{const x=158+i*30;g+=`<rect class="a-gy" style="--d:${(.55+i*.06).toFixed(2)}" x="${x}" y="46" width="26" height="32" rx="3" fill="${a>0?pos:v("neg")}" opacity="${(.2+Math.abs(a)*.75).toFixed(2)}"/>`;});
+     g+=G("a-fade",1.2,T(462,67,"…",'font-size="16"'));
+     return box(g+T(22,26,"번호 → 숫자 묶음(벡터)")+T(158,100,"청록 양수 · 자홍 음수 (예시)",'font-size="11.5"'));},
+   layers(){let g="";for(let i=0;i<30;i++){const gl=(i%6)===5,x=22+i*16;g+=`<rect class="a-gy" style="--d:${(i*.035).toFixed(3)}" x="${x}" y="${gl?34:44}" width="12" height="${gl?56:46}" rx="2" fill="${gl?fit:pos}" opacity="${gl?1:.45}"/>`;}
+     g+=arrow(22,104,498,104,.2)+T(22,122,"입력",'font-size="11.5"')+T(498,122,"출력",'text-anchor="end" font-size="11.5"');
      g+=`<rect x="300" y="12" width="10" height="10" rx="2" fill="${pos}" opacity=".45"/>`+T(314,21,"가까운 글만 (25층)",'font-size="11.5"')+`<rect x="420" y="12" width="10" height="10" rx="2" fill="${fit}"/>`+T(434,21,"전체 (5층)",'font-size="11.5"');
      return box(g+T(22,21,"층 30개",'fill="'+ink+'"'));},
    attn(){let g="";const n=26,x0=22,cw=17;
-     for(let r=0;r<2;r++){const y=r?84:40;for(let i=0;i<n;i++){const x=x0+i*cw,cur=i===n-1,on=r===1||i>=n-8;g+=`<rect x="${x}" y="${y}" width="13" height="18" rx="2" fill="${cur?ink:on?(r?fit:pos):v("fine")}" opacity="${cur?1:on?.7:1}"/>`;}}
-     g+=T(x0,34,"가까운 글만 보는 층: 바로 앞 1,024토큰 (그림은 줄여서 8칸)",'font-size="11.5"')+T(x0,78,"전체를 보는 층: 처음부터 모든 토큰",'font-size="11.5"');
+     for(let r=0;r<2;r++){const y=r?84:40;for(let i=0;i<n;i++){const x=x0+i*cw,cur=i===n-1,on=r===1||i>=n-8,d=r?(.9+(n-1-i)*.025):(.1+(n-1-i)*.07);
+       g+=`<rect ${on&&!cur?`class="a-pop" style="--d:${d.toFixed(2)};--o:.7"`:""} x="${x}" y="${y}" width="13" height="18" rx="2" fill="${cur?ink:on?(r?fit:pos):v("fine")}" opacity="${cur?1:on?.7:1}"/>`;}}
+     g+=T(x0,34,"가까운 글만 보는 층 (앞 1,024토큰)",'font-size="11.5"')+T(x0,78,"전체를 보는 층",'font-size="11.5"');
      g+=T(x0+n*cw+4,54,"지금",'font-size="11.5" fill="'+ink+'"')+T(x0+n*cw+4,98,"지금",'font-size="11.5" fill="'+ink+'"');
-     return box(g+T(22,124,"진한 칸이 지금 토큰이 살펴보는 범위",'font-size="11.5"'));},
-   moe(){let g="";const on=new Set([5,19,34,47,66,83,101,118]);
-     for(let i=0;i<128;i++){const c=i%16,r=Math.floor(i/16),x=22+c*13,y=28+r*11;g+=`<rect x="${x}" y="${y}" width="10" height="8" rx="1.5" fill="${on.has(i)?fit:pos}" opacity="${on.has(i)?1:.22}"/>`;}
-     g+=`<rect x="240" y="56" width="22" height="22" rx="3" fill="${ink}"/>`+T(268,71,"공용 전문가 1개 (늘 씀)",'font-size="12" fill="'+ink+'"');
-     g+=T(240,36,"라우터가 토큰마다 8개를 고름",'font-size="12" fill="'+fit+'"')+T(240,102,"252억 개 중 약 38억 개만 계산",'font-size="12"');
-     return box(g+T(22,20,"한 층의 전문가 128개",'font-size="12" fill="'+ink+'"')+T(22,124,"빨간 칸이 이번 토큰에 뽑힌 전문가 (예시)",'font-size="11.5"'));},
-   prob(){const c=[["이길까",0.62],["넘을까",0.21],["따라갈까",0.09],["그 밖의 후보",0.08]];let g="";
-     c.forEach(([t,p],i)=>{const y=30+i*20;g+=T(150,y+12,t,'text-anchor="end" fill="'+ink+'"')+`<rect x="160" y="${y}" width="${(p*300).toFixed(0)}" height="15" rx="3" fill="${i===0?fit:pos}" opacity="${i===0?1:.55}"/>`+T(166+p*300,y+12,Math.round(p*100)+"%",'class="num"');});
-     return box(g+T(22,20,"\"신경망은 언제 직선을\" 다음에 올 토큰 (262,144개 중)")+T(22,124,"예시 숫자임. 실제 확률은 모델이 계산함.",'font-size="11.5"'));},
-   loop(){return box(defs+pill(24,50,150,"지금까지의 문장","#fff")+arrow(178,66,212,66)+pill(216,50,90,"모델",ink,"#fff")+arrow(310,66,344,66)+pill(348,50,148,"다음 토큰 하나",fit,"#fff")+
-     `<path d="M422 86 C422 118 100 118 100 88" fill="none" stroke="${soft}" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>`+T(260,126,"문장 끝에 붙이고 다시 (최대 512토큰)",'text-anchor="middle" font-size="12"')+T(24,30,"끝 토큰이 나올 때까지 되풀이함"));},
-   think(){return box(defs+`<rect x="22" y="44" width="150" height="34" rx="6" fill="#fff" stroke="${ink}" stroke-opacity=".25"/><text x="97" y="66" text-anchor="middle" font-size="11.5" fill="${soft}" class="num" text-decoration="line-through">&lt;|channel&gt;thought…</text>`+
-     pill(176,44,70,"답","#fff")+arrow(252,61,300,61)+pill(304,44,104,"중간 서버",wash,pos,34)+arrow(412,61,446,61)+pill(450,44,52,"답",fit,"#fff",34)+
-     T(22,30,"모델이 낸 글")+T(450,30,"화면")+T(22,106,"생각 모드를 꺼도 26B는 빈 생각 칸을 먼저 내보냄",'font-size="11.5"')+T(22,122,"중간 서버가 이 칸을 지우고 답만 넘김",'font-size="11.5"'));},
-   kb(){return box(defs+pill(24,26,120,"질문","#fff")+pill(24,76,120,"고른 자료",wash,pos)+arrow(148,42,206,60)+arrow(148,92,206,74)+pill(210,50,90,"모델",ink,"#fff")+arrow(304,66,346,66)+pill(350,50,146,"자료에 근거한 답","#fff")+T(350,108,"자료에 없는 숫자는",'font-size="12"')+T(350,124,"지어내지 말라고 시킴",'font-size="12"'));}
+     return box(g+T(22,124,"색칠된 칸 = 살펴보는 범위",'font-size="11.5"'));},
+   moe(){let g="";const on=[5,19,34,47,66,83,101,118];
+     for(let i=0;i<128;i++){const c=i%16,r=Math.floor(i/16),x=22+c*13,y=28+r*11,k=on.indexOf(i);g+=`<rect ${k>=0?`class="a-lit" style="--d:${(.3+k*.12).toFixed(2)}"`:""} x="${x}" y="${y}" width="10" height="8" rx="1.5" fill="${k>=0?fit:pos}" opacity="${k>=0?1:.22}"/>`;}
+     g+=G("a-pop",1.4,`<rect x="240" y="56" width="22" height="22" rx="3" fill="${ink}"/>`+T(268,71,"공용 1개 (늘 씀)",'font-size="12" fill="'+ink+'"'));
+     g+=G("a-fade",.3,T(240,36,"라우터가 8개를 고름",'font-size="12" fill="'+fit+'"'))+G("a-fade",1.6,T(240,102,"252억 개 중 38억 개만 계산",'font-size="12"'));
+     return box(g+T(22,20,"전문가 128개",'font-size="12" fill="'+ink+'"')+T(22,124,"빨간 칸 = 뽑힌 전문가 (예시)",'font-size="11.5"'));},
+   prob(){const c=[["이길까",0.62],["넘을까",0.21],["따라갈까",0.09],["그 밖",0.08]];let g="";
+     c.forEach(([t,p],i)=>{const y=30+i*20;g+=T(150,y+12,t,'text-anchor="end" fill="'+ink+'"')+`<rect class="a-gx" style="--d:${(.15+i*.15).toFixed(2)}" x="160" y="${y}" width="${(p*300).toFixed(0)}" height="15" rx="3" fill="${i===0?fit:pos}" opacity="${i===0?1:.55}"/>`+G("a-fade",(.6+i*.15).toFixed(2),T(166+p*300,y+12,Math.round(p*100)+"%",'class="num"'));});
+     return box(g+T(22,20,"\"신경망은 언제 직선을\" 다음 토큰")+T(22,124,"예시 숫자임",'font-size="11.5"'));},
+   loop(){const back="M422 86 C422 118 100 118 100 88";return box(defs+G("a-pop",0,pill(24,50,150,"지금까지의 문장","#fff"))+arrow(178,66,212,66,.25)+G("a-pop",.35,pill(216,50,90,"모델",ink,"#fff"))+arrow(310,66,344,66,.6)+G("a-pop",.7,pill(348,50,148,"다음 토큰 하나",fit,"#fff"))+
+     curve(back,soft,1)+G("a-fade",1.2,T(260,126,"붙이고 다시 (최대 512토큰)",'text-anchor="middle" font-size="12"'))+T(24,30,"끝날 때까지 반복")+dot(back,fit,2.2,1.2));},
+   think(){return box(defs+G("a-pop",0,`<rect x="22" y="44" width="150" height="34" rx="6" fill="#fff" stroke="${ink}" stroke-opacity=".25"/><text x="97" y="66" text-anchor="middle" font-size="11.5" fill="${soft}" class="num">&lt;|channel&gt;thought…</text>`)+
+     `<path class="a-draw" style="--d:.45" pathLength="1" d="M30 61L164 61" stroke="${fit}" stroke-width="2" fill="none"/>`+
+     G("a-pop",.15,pill(176,44,70,"답","#fff"))+arrow(252,61,300,61,.7)+G("a-pop",.85,pill(304,44,104,"중간 서버",wash,pos,34))+arrow(412,61,446,61,1.1)+G("a-pop",1.25,pill(450,44,52,"답",fit,"#fff",34))+
+     T(22,30,"모델이 낸 글")+T(450,30,"화면")+G("a-fade",1.4,T(22,112,"빈 생각 칸은 지우고 답만 넘김",'font-size="11.5"')));},
+   kb(){return box(defs+G("a-pop",0,pill(24,26,120,"질문","#fff"))+G("a-pop",.15,pill(24,76,120,"사이트 자료",wash,pos))+arrow(148,42,206,60,.35)+arrow(148,92,206,74,.45)+G("a-pop",.65,pill(210,50,90,"모델",ink,"#fff"))+arrow(304,66,346,66,.9)+G("a-pop",1.05,pill(350,50,146,"자료에 근거한 답","#fff"))+G("a-fade",1.3,T(350,110,"없는 숫자는 안 지어냄",'font-size="12"')));}
   };
   document.querySelectorAll("[data-ill]").forEach(el=>{const f=I[el.dataset.ill];if(f)el.innerHTML=f();});}
+
+/* ── 스크롤 움직임 ── */
+function countUp(el){const to=+el.dataset.count,t0=performance.now(),dur=1200;
+  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e).toLocaleString();if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+function setupMotion(){
+  const bar=$("sprog");let ticking=false;
+  const onScroll=()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const h=document.documentElement,max=h.scrollHeight-h.clientHeight;bar.style.transform=`scaleX(${max>0?h.scrollTop/max:0})`;ticking=false;});};
+  addEventListener("scroll",onScroll,{passive:true});onScroll();
+  const ills=document.querySelectorAll("[data-ill]"),rvs=document.querySelectorAll(".rv");
+  if(RM||!("IntersectionObserver" in window)){rvs.forEach(e=>e.classList.add("in"));ills.forEach(e=>e.classList.add("play"));return;}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{rootMargin:"0px 0px -6% 0px"});rvs.forEach(e=>io.observe(e));
+  /* 그림은 화면에 들어올 때마다 처음부터 다시 움직임 */
+  const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.35)e.target.classList.add("play");else if(!e.isIntersecting)e.target.classList.remove("play");}),{threshold:[0,.35]});ills.forEach(e=>io2.observe(e));
+  const cs=document.querySelectorAll("[data-count]");cs.forEach(e=>e.textContent="0");setTimeout(()=>cs.forEach(countUp),350);
+}
 
 /* ── 처음 그리기 ── */
 drawHow();
@@ -512,8 +545,7 @@ $("send").addEventListener("click",()=>ask($("q").value));$("reset").addEventLis
 $("stop").addEventListener("click",()=>{if(S.ctrl)S.ctrl.abort();});
 $("q").addEventListener("input",grow);
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();ask($("q").value);}});
-if(RM||!("IntersectionObserver" in window))document.querySelectorAll(".rv").forEach(e=>e.classList.add("in"));
-else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{rootMargin:"0px 0px -6% 0px"});document.querySelectorAll(".rv").forEach(e=>io.observe(e));}
+setupMotion();
 checkServer();
 window.__chat={S,pick,chunksFor,buildMessages,KB};
 </script>
