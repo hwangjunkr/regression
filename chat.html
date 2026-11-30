@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI는 이 결과를 설명할 수 있을까</title>
+<title>LLM에게 결과 물어보기</title>
 <meta name="description" content="구글의 오픈소스 언어 모델 Gemma 4 26B A4B를 Cloudflare GPU에서 돌려, 회귀분석과 인공신경망 결과를 물어볼 수 있는 페이지.">
-<meta property="og:title" content="AI는 이 결과를 설명할 수 있을까">
+<meta property="og:title" content="LLM에게 결과 물어보기">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310232D'/%3E%3Cpath d='M7 9h18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H15l-5 4v-4H7a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z' fill='none' stroke='%234FBDD4' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='11.5' cy='15.5' r='1.5' fill='%23E4EBED'/%3E%3Ccircle cx='16' cy='15.5' r='1.5' fill='%23E4EBED'/%3E%3Ccircle cx='20.5' cy='15.5' r='1.5' fill='%23FF5A4D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -234,9 +234,9 @@ footer,.foot{background:#E9EFF1!important;border-top:1px solid #D3DEE1!important
 <section class="top" id="top">
  <div class="wrap topgrid">
   <div class="rise">
-   <p class="kick">오픈소스 LLM에게 물어보기</p>
-   <h1>LLM은 이 결과를<br>설명할 수 있을까</h1>
-   <p class="lede">회귀분석과 인공신경망 결과를 AI에게 직접 물어보는 페이지임. 구글의 Gemma 4가 Cloudflare 서버에서 답함.</p>
+   <p class="kick">구글 Gemma 4 · 오픈소스 LLM</p>
+   <h1>LLM에게<br>결과 물어보기</h1>
+   <p class="lede">회귀분석과 인공신경망 페이지에서 나온 숫자를 물어보면, Cloudflare 서버에 있는 Gemma 4가 답해 줌.</p>
   </div>
   <div class="mpanel" aria-labelledby="mp-h">
    <h2 id="mp-h">연결</h2>
@@ -259,7 +259,7 @@ footer,.foot{background:#E9EFF1!important;border-top:1px solid #D3DEE1!important
  <div class="chatgrid" id="chatgrid">
   <div class="card chat">
    <div class="chathead"><b>Gemma 4와 대화</b><span>사이트 결과든 공부 질문이든</span><button class="btn" id="wideBtn" type="button" aria-pressed="false">넓게 보기</button></div>
-   <div class="msgs" id="msgs" aria-live="polite"><div class="empty" id="empty"><b>무엇이든 물어보세요</b>아래 예시를 눌러도 됨.</div></div>
+   <div class="msgs" id="msgs" aria-live="polite"><div class="empty" id="empty"><b>편하게 물어보면 됨</b>아래 예시를 눌러 시작해도 됨.</div></div>
    <div class="chips" id="chips"></div>
    <div class="inrow">
     <label class="sr" for="q">질문</label>
@@ -406,7 +406,7 @@ async function checkServer(){
   try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000);
     const r=await fetch(API,{signal:c.signal,cache:"no-store"});clearTimeout(tm);const j=await r.json();
     if(!j.ok)throw 0;S.online=true;setDev("ok","연결됨");
-  }catch(e){S.online=false;setDev("bad","연결 안 됨. 새로고침해 주세요.");}}
+  }catch(e){S.online=false;setDev("bad","연결 안 됨. 새로고침하면 다시 시도함.");}}
 
 /* ── 대화 ── */
 function addMsg(role,html){const e=$("empty");if(e)e.remove();const w=document.createElement("div");w.className="msg "+role;
@@ -416,12 +416,12 @@ function buildMessages(q,chunks,useHist){const h=useHist?S.history.slice(-KEEP_T
 function sentView(msgs){const label={system:"규칙 글 (system)",user:"질문 (user)",assistant:"앞의 답 (assistant)"};
   return msgs.map(m=>`<b>[${label[m.role]}]</b>\n${esc(m.content)}`).join("\n\n");}
 function errText(code,status){
-  if(code==="quota")return "오늘 쓸 수 있는 무료 한도를 다 썼음. 매일 오전 9시에 다시 채워지니 그 뒤에 물어봐 주세요.";
-  if(code==="busy")return "1분 안에 질문을 너무 많이 보냈음. 잠시 뒤에 다시 물어봐 주세요.";
-  if(code==="long")return "보낸 글이 너무 김. 대화를 지우거나 질문을 줄여서 다시 물어봐 주세요.";
-  if(code==="origin")return "이 주소에서는 중간 서버를 쓸 수 없음. hwangjunkr.github.io에서 열어 주세요.";
-  if(code==="net")return "중간 서버에 닿지 못했음. 인터넷 연결을 확인해 주세요.";
-  return `답을 만들다가 문제가 생겼음${status?` (${status})`:""}. 다시 물어봐 주세요.`;}
+  if(code==="quota")return "오늘 쓸 수 있는 무료 한도를 다 썼음. 내일 오전 9시에 다시 채워짐.";
+  if(code==="busy")return "1분 안에 질문을 너무 많이 보냈음. 잠깐 쉬었다가 다시 물어보면 됨.";
+  if(code==="long")return "보낸 글이 너무 김. 대화를 지우거나 질문을 줄이면 됨.";
+  if(code==="origin")return "이 주소에서는 중간 서버를 쓸 수 없음. hwangjunkr.github.io에서 열어야 함.";
+  if(code==="net")return "중간 서버에 닿지 못했음. 인터넷 연결을 확인해야 함.";
+  return `답을 만들다가 문제가 생겼음${status?` (${status})`:""}. 다시 물어보면 됨.`;}
 function lock(on){S.busy=on;$("send").hidden=on;$("stop").hidden=!on;$("q").disabled=on;$("reset").disabled=on;
   document.querySelectorAll("#chips button").forEach(b=>b.disabled=on);}
 
@@ -464,7 +464,7 @@ async function ask(q){q=String(q||"").trim();if(!q||S.busy)return;
   lock(false);$("msgs").scrollTop=$("msgs").scrollHeight;$("q").focus();}
 function grow(){const t=$("q");t.style.height="auto";t.style.height=Math.min(220,t.scrollHeight)+"px";}
 function resetChat(){if(S.busy)return;S.history=[];
-  $("msgs").innerHTML='<div class="empty" id="empty"><b>대화를 지웠음</b>새로 물어보세요.</div>';["s-ttft","s-time","s-in","s-tok","s-neu"].forEach(i=>$(i).textContent="—");}
+  $("msgs").innerHTML='<div class="empty" id="empty"><b>대화를 지웠음</b>새로 물어보면 됨.</div>';["s-ttft","s-time","s-in","s-tok","s-neu"].forEach(i=>$(i).textContent="—");}
 
 /* ── 설명 그림 (화면에 들어올 때마다 움직임) ── */
 function drawHow(){const v=n=>`var(--${n})`,ink=v("ink"),soft=v("soft"),pos=v("pos"),fit=v("fit"),wash=v("wash");

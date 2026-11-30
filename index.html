@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>이 점들엔 어떤 선이 맞을까</title>
+<title>흩어진 점에 선 긋기</title>
 <meta name="description" content="실측 데이터 6종에 직선과 곡선을 맞춰 보고, 어떤 식이 맞는지 비교해 보는 회귀분석 프로그램.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="이 점들엔 어떤 선이 맞을까">
+<meta property="og:title" content="흩어진 점에 선 긋기">
 <meta property="og:description" content="실측 데이터 6종에 직선과 곡선을 맞춰 보고 비교하는 회귀분석 프로그램.">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="theme-color" content="#FFFFFF">
@@ -354,8 +354,8 @@ footer,.foot{background:#E9EFF1!important;border-top:1px solid #D3DEE1!important
   <div class="wrap2 herogrid2">
     <div>
       <p class="kick2">실측 데이터 6종, 직선부터 곡선까지</p>
-      <h1 class="h1b">이 점들엔<br>어떤 선이 맞을까</h1>
-      <p id="modesub">선형 모드에서는 같은 직선을 공식으로 한 번에 구해 보고, 조금씩 고쳐 가며 찾아도 봄.</p>
+      <h1 class="h1b">흩어진 점에<br>선 긋기</h1>
+      <p id="modesub">같은 직선을 공식으로 한 번에 구해 보고, 조금씩 고쳐 가며 다시 찾아봄.</p>
       <div class="key2"><span><i style="background:#0E7C93"></i>직선</span><span><i style="background:#D62828"></i>2차식</span><span><i class="dot"></i>측정값</span></div>
     </div>
     <figure class="heroviz"><div id="heroviz"></div><figcaption>자동차 정지거리 50대에 직선과 2차식을 그어 본 결과</figcaption></figure>
@@ -384,7 +384,7 @@ footer,.foot{background:#E9EFF1!important;border-top:1px solid #D3DEE1!important
           <div><label for="coly">y 열</label><select id="coly"></select></div>
         </div>
         <textarea id="data" spellcheck="false" placeholder="1, 4.2&#10;2, 5.9&#10;3, 9.1" aria-label="데이터 입력"></textarea>
-        <p class="lead" style="margin:7px 0 0">한 줄에 x, y를 하나씩 적어 주세요. 쉼표, 공백, 탭 아무거나 써도 되고, 첫 줄의 열 이름은 알아서 건너뜀. 열이 여러 개면 위에서 쓸 열을 고르면 됨.</p>
+        <p class="lead" style="margin:7px 0 0">한 줄에 x, y를 하나씩 적으면 됨. 쉼표, 공백, 탭 아무거나 써도 되고, 첫 줄의 열 이름은 알아서 건너뜀. 열이 여러 개면 위에서 쓸 열을 고르면 됨.</p>
       </div></div>
       <p class="msg" id="msg" hidden></p>
     </section>
@@ -455,7 +455,7 @@ footer,.foot{background:#E9EFF1!important;border-top:1px solid #D3DEE1!important
       <p id="fid-repo" hidden></p>
     </div>
     <div class="fnotes">
-      <p><b>R²와 조정 R²를 같이 표시했음.</b> 식에 파라미터를 늘리면 R²는 웬만하면 올라감. 식이 나아져서가 아니라 점을 외워서일 수도 있어서, 파라미터 수만큼 점수를 깎은 조정 R²도 함께 봤음.</p>
+      <p><b>R²와 조정 R²를 같이 표시했음.</b> 식에 파라미터를 늘리면 R²는 웬만하면 올라감. 점을 외워서 오른 것일 수도 있어서, 파라미터 수만큼 점수를 깎은 조정 R²도 같이 봤음.</p>
       <p class="fformula"><code>조정 R² = 1 − (1 − R²)(n − 1)/(n − p)</code></p>
       <p>선형 모드는 <code>y = ax + b</code>를 최소제곱법(정규방정식)과 경사하강법으로 각각 구함. 비선형 모드에서 다항식은 정규방정식으로, 지수·거듭제곱·포화·로지스틱은 Levenberg-Marquardt 방법으로, 신경망은 역전파로 맞췄음.</p>
       <p>계산은 모두 이 브라우저 안에서 함. 넣은 데이터는 어디로도 보내지 않음.</p>
@@ -532,7 +532,7 @@ function fitPoly(x,y,deg){const n=x.length;
     for(let j=0;j<m;j++)for(let k=0;k<n;k++)A[i][j]+=Math.pow(u[k],i+j);
     for(let k=0;k<n;k++)bb[i]+=y[k]*Math.pow(u[k],i);}
   const au=solveLin(A,bb);
-  if(!au)return {error:"정규방정식을 풀 수 없음. 차수를 낮추거나 데이터를 다시 확인해 보세요"};
+  if(!au)return {error:"정규방정식을 풀 수 없음. 차수를 낮추거나 데이터를 다시 확인해야 함"};
   return {predict:v=>{const t=(v-c)/s;let r=0;for(let i=au.length-1;i>=0;i--)r=r*t+au[i];return r;},
     nparam:m,coef:au,center:c,scale:s,converged:true,
     eq:polyEq(au,c,s,deg),
@@ -704,7 +704,7 @@ function runFit(x,y,key,K){
   if(fx.length<M.np)
     return {error:`이 모형에 쓸 수 있는 점이 ${fx.length}개뿐임 (최소 ${M.np}개 필요)`};
   const r=lm(fx,fy,M.f,M.init(fx,fy),500);
-  if(!r)return {error:"초기값에서 계산이 발산했음. 다른 모형을 골라 보세요"};
+  if(!r)return {error:"초기값에서 계산이 발산했음. 다른 모형을 골라야 함"};
   return {predict:v=>M.f(v,r.p),nparam:M.np,hist:r.hist,converged:r.converged,
     iters:r.iters,params:r.p,eq:M.eq(r.p),dropped:dropped,fitX:fx,fitY:fy,
     sub:dropped?`이 모형에 쓸 수 없는 점 ${dropped}개는 빼고 맞췄음. R²도 남은 ${fx.length}개 기준임.`:""};}
@@ -1080,9 +1080,9 @@ function render(anim){
   requestAnimationFrame(()=>el.stats.querySelectorAll(".bar i").forEach(b=>b.style.width=b.getAttribute("data-w")));
 
   const w=[];
-  if(f.converged===false)w.push("정해진 횟수만큼 반복했는데도 수렴하지 않았음. 이 데이터와 맞지 않는 모형일 수 있으니, 지금 계수는 그대로 쓰지 마세요.");
+  if(f.converged===false)w.push("정해진 횟수만큼 반복했는데도 수렴하지 않았음. 이 데이터와 맞지 않는 모형일 수 있어서 지금 계수를 그대로 쓰면 안 됨.");
   if(!isFinite(f.adj))w.push(`파라미터 수(${f.nparam})가 데이터 수(${f.n})에 비해 너무 많아 조정 R²를 계산할 수 없음. 이럴 때는 R²가 높아도 믿기 어려움.`);
-  else if(overfit)w.push(`R²와 조정 R²가 ${(f.r2-f.adj).toFixed(3)}만큼 차이 남. 데이터에 비해 파라미터가 많다는 뜻이니 더 단순한 식과 비교해 보세요.`);
+  else if(overfit)w.push(`R²와 조정 R²가 ${(f.r2-f.adj).toFixed(3)}만큼 차이 남. 데이터에 비해 파라미터가 많다는 뜻이라 더 단순한 식과 비교해 보는 게 좋음.`);
   el.alert.innerHTML=w.join("<br><br>");el.alert.hidden=!w.length;
 
   renderPlot(anim);renderTable();updatePredict();
@@ -1229,7 +1229,7 @@ function setMode(m,first){
   $("mode-lin").setAttribute("aria-pressed",String(m==="lin"));
   $("mode-non").setAttribute("aria-pressed",String(m==="non"));
   slideInd(el.mind,$(m==="lin"?"mode-lin":"mode-non"),$("mode-lin").parentNode);
-  el.modesub.textContent=m==="lin"?"선형 모드에서는 같은 직선을 공식으로 한 번에 구해 보고, 조금씩 고쳐 가며 찾아도 봄.":"비선형 모드에서는 다항식, 지수, 로지스틱 같은 곡선을 그어 보고, 조정 R²로 지나치게 복잡한 식을 걸러 냄.";
+  el.modesub.textContent=m==="lin"?"같은 직선을 공식으로 한 번에 구해 보고, 조금씩 고쳐 가며 다시 찾아봄.":"다항식, 지수, 로지스틱 같은 곡선을 그어 보고, 조정 R²로 너무 복잡한 식은 걸러 냄.";
   el.mlead.textContent=MLEAD[m];
   // 모형 목록 교체
   const list=m==="lin"?LINMODELS:MODELS;
@@ -1307,7 +1307,7 @@ $("file").addEventListener("change",ev=>{
   rd.onload=()=>{el.data.value=String(rd.result).replace(/^\uFEFF/,"");
     el.drawer.classList.add("open");loadText(el.data.value);compute(true);};
   rd.onerror=()=>{el.msg.className="msg";
-    el.msg.textContent="파일을 읽지 못했음. 텍스트로 된 CSV가 맞는지 확인해 주세요.";el.msg.hidden=false;};
+    el.msg.textContent="파일을 읽지 못했음. 텍스트로 된 CSV 파일이 맞는지 확인해야 함.";el.msg.hidden=false;};
   rd.readAsText(f,"utf-8");ev.target.value="";});
 $("tog-res").addEventListener("click",()=>{SHOWRES=!SHOWRES;
   $("tog-res").setAttribute("aria-pressed",String(SHOWRES));if(FIT)renderPlot(false);});
